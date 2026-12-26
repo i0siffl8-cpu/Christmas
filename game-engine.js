@@ -21,7 +21,7 @@
       ],
       timer: { duration: 30, remaining: 30, running: false, updatedAt: Date.now() },
       showQrOverlay: false,
-      bgmEnabled: true,
+      bgmEnabled: false,
       bgmTrackIndex: 0,
       bgmVolume: 0.38,
       sfxVolume: 0.90,
@@ -49,12 +49,10 @@
       case 'start_game':
         st.view = 'board';
         st.showQrOverlay = false;
-        triggerSound(st, 'intro');
         break;
       case 'set_view':
         st.view = act.view || 'board';
-        if (st.view === 'finale') triggerSound(st, 'finale');
-        else if (st.view === 'board') st.activeQuestion = null;
+        if (st.view === 'board') st.activeQuestion = null;
         break;
       case 'set_round':
         if (act.roundIndex >= 0 && act.roundIndex < st.rounds.length) {
@@ -62,7 +60,6 @@
           st.activeQuestion = null;
           st.answerRevealed = false;
           st.view = 'board';
-          triggerSound(st, 'round');
         }
         break;
       case 'open_question': {
@@ -77,7 +74,6 @@
           st.timer.running = false;
           st.timer.remaining = st.timer.duration;
           st.timer.updatedAt = Date.now();
-          triggerSound(st, 'select');
         }
         break;
       }
@@ -99,7 +95,6 @@
           st.timer.remaining = getRem(st);
           st.timer.running = false;
           st.timer.updatedAt = Date.now();
-          triggerSound(st, 'answer_reveal');
         }
         break;
       case 'timer_start': {
@@ -135,7 +130,6 @@
           p.score += delta;
           scoreFxCounter++;
           st.lastScoreFx = { id: scoreFxCounter, participantId: p.id, delta, ts: Date.now() };
-          if (act.sound) triggerSound(st, act.sound);
         }
         break;
       }
@@ -187,6 +181,9 @@
       case 'play_sound':
         triggerSound(st, act.name);
         break;
+      case 'stop_sound':
+        triggerSound(st, '__stop__');
+        break;
       case 'load_package':
         if (act.pkg && Array.isArray(act.pkg.rounds)) {
           st.packageName = act.pkg.packageName || 'Пакет';
@@ -199,7 +196,6 @@
           st.timer.running = false;
           st.timer.remaining = st.timer.duration;
           st.view = 'board';
-          triggerSound(st, 'round');
         }
         break;
       case 'reset_game':
@@ -211,7 +207,6 @@
         st.timer.running = false;
         st.timer.remaining = st.timer.duration;
         st.view = 'board';
-        triggerSound(st, 'intro');
         break;
     }
     return st;

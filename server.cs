@@ -87,7 +87,7 @@ namespace ChristmasSIGame
         public List<Participant> participants = new List<Participant>();
         public TimerState timer = new TimerState();
         public bool showQrOverlay = false;
-        public bool bgmEnabled = true;
+        public bool bgmEnabled = false;
         public int bgmTrackIndex = 0;
         public double bgmVolume = 0.38;
         public double sfxVolume = 0.90;
@@ -803,15 +803,13 @@ namespace ChristmasSIGame
                     case "start_game":
                         State.view = "board";
                         State.showQrOverlay = false;
-                        TriggerSound("intro");
                         break;
 
                     case "set_view":
                         {
                             string v = GetStr(dict, "view", "board");
                             State.view = v;
-                            if (v == "finale") TriggerSound("finale");
-                            else if (v == "board") State.activeQuestion = null;
+                            if (v == "board") State.activeQuestion = null;
                         }
                         break;
 
@@ -824,7 +822,6 @@ namespace ChristmasSIGame
                                 State.activeQuestion = null;
                                 State.answerRevealed = false;
                                 State.view = "board";
-                                TriggerSound("round");
                             }
                         }
                         break;
@@ -845,7 +842,6 @@ namespace ChristmasSIGame
                                 State.timer.running = false;
                                 State.timer.remaining = State.timer.duration;
                                 State.timer.updatedAt = NowMs();
-                                TriggerSound("select");
                             }
                         }
                         break;
@@ -885,7 +881,6 @@ namespace ChristmasSIGame
                                 State.timer.remaining = GetCurrentRemaining();
                                 State.timer.running = false;
                                 State.timer.updatedAt = NowMs();
-                                TriggerSound("answer_reveal");
                             }
                         }
                         break;
@@ -930,14 +925,12 @@ namespace ChristmasSIGame
                         {
                             string pid = GetStr(dict, "participantId", "");
                             int delta = GetInt(dict, "delta", 0);
-                            string snd = GetStr(dict, "sound", "");
                             var p = State.participants.FirstOrDefault(x => x.id == pid);
                             if (p != null)
                             {
                                 p.score += delta;
                                 ScoreFxCounter++;
                                 State.lastScoreFx = new ScoreFxEvent { id = ScoreFxCounter, participantId = pid, delta = delta, ts = NowMs() };
-                                if (!string.IsNullOrEmpty(snd)) TriggerSound(snd);
                             }
                         }
                         break;
@@ -1016,6 +1009,10 @@ namespace ChristmasSIGame
                         TriggerSound(GetStr(dict, "name", ""));
                         break;
 
+                    case "stop_sound":
+                        TriggerSound("__stop__");
+                        break;
+
                     case "reset_game":
                         State.roundIndex = 0;
                         State.activeQuestion = null;
@@ -1026,7 +1023,6 @@ namespace ChristmasSIGame
                         State.timer.remaining = State.timer.duration;
                         State.timer.updatedAt = NowMs();
                         State.view = "board";
-                        TriggerSound("intro");
                         break;
                 }
             }

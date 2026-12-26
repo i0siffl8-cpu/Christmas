@@ -403,6 +403,7 @@
   document.querySelectorAll('.sfx-btn').forEach(btn => {
     btn.onclick = () => sendAction({ type: 'play_sound', name: btn.dataset.sfx });
   });
+  document.getElementById('h-btn-stop-sfx').onclick = () => sendAction({ type: 'stop_sound' });
 
   document.querySelectorAll('.dur-btn').forEach(btn => {
     btn.onclick = () => sendAction({ type: 'timer_set_duration', duration: Number(btn.dataset.dur) });

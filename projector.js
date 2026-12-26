@@ -79,7 +79,15 @@
   let activeSfx = null;
 
   function playSfx(name) {
-    if (!name || !sfxAudio[name]) return;
+    if (!name) return;
+    if (name === '__stop__') {
+      if (activeSfx) {
+        try { activeSfx.pause(); activeSfx.currentTime = 0; } catch (e) {}
+        activeSfx = null;
+      }
+      return;
+    }
+    if (!sfxAudio[name]) return;
     const vol = state ? (state.sfxVolume ?? 0.9) : 0.9;
     try {
       if (name !== 'tick' && activeSfx) {
@@ -337,13 +345,8 @@
         num.textContent = secInt + ' с';
 
         const qKey = state.activeQuestion ? `${state.activeQuestion.roundIndex}-${state.activeQuestion.themeIndex}-${state.activeQuestion.questionIndex}` : '';
-        if (state.timer.running && secInt <= 5 && secInt >= 1 && secInt !== lastTickSecond) {
-          lastTickSecond = secInt;
-          playSfx('tick');
-        }
         if (state.timer.running && rem <= 0.05 && timeoutPlayedForQ !== qKey) {
           timeoutPlayedForQ = qKey;
-          playSfx('timeout');
           sendAction({ type: 'timer_pause' });
         }
         if (rem > 1) timeoutPlayedForQ = '';
@@ -452,7 +455,7 @@
 
   // Button bindings
   document.getElementById('btn-start-game').onclick = () => {
-    unlockAudio(true);
+    unlockAudio(false);
     toggleFullscreen();
     sendAction({ type: 'start_game' });
   };
@@ -470,14 +473,8 @@
   document.getElementById('btn-q-back').onclick = () => sendAction({ type: 'close_question', markPlayed: true });
   document.getElementById('btn-finale-board').onclick = () => sendAction({ type: 'set_view', view: 'board' });
   document.getElementById('audio-unlock-banner').onclick = () => {
-    unlockAudio(true);
-    playSfx('bell');
+    unlockAudio(false);
   };
-  document.addEventListener('pointerdown', () => {
-    if (state && state.bgmEnabled && state.view !== 'splash' && bgmAudio.paused) {
-      unlockAudio(true);
-    }
-  });
 
   window.addEventListener('keydown', (e) => {
     if (!state) return;
