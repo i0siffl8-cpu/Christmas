@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <div class="warm-backdrop"></div>
@@ -52,10 +52,16 @@
       <h1 class="splash-title">Своя Игра</h1>
       <div class="splash-divider"></div>
 
-      <button id="btn-start-game" class="btn-gold">Начать игру</button>
+      <div class="splash-actions-row">
+        <button id="btn-start-game" class="btn-gold">Начать игру</button>
 
-      <!-- Незаметная иконка QR-кода для ведущего в углу -->
-      <button id="btn-splash-qr" class="corner-qr-btn" title="Подключить телефон ведущего">QR</button>
+        <div id="btn-splash-qr" class="splash-qr-box" title="Наведите камеру телефона для открытия пульта">
+          <div class="qr-canvas-wrap">
+            <canvas id="qr-splash"></canvas>
+          </div>
+          <div class="splash-qr-caption">Пульт ведущего</div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== 2. ИГРОВОЕ ТАБЛО ==================== -->
@@ -150,9 +156,9 @@
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="./qr.js"></script>
-  <script src="./siq-parser.js"></script>
-  <script src="./game-engine.js"></script>
-  <script src="./projector.js"></script>
+  <script src="./qr.js?v=6"></script>
+  <script src="./siq-parser.js?v=6"></script>
+  <script src="./game-engine.js?v=6"></script>
+  <script src="./projector.js?v=6"></script>
 </body>
 </html>

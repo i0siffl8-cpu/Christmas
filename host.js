@@ -341,6 +341,12 @@
     peer.on('error', () => {
       setStatus(false, '● Ожидание экрана проектора...');
     });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (!conn || !conn.open)) {
+        location.reload();
+      }
+    });
   }
 
   async function init() {

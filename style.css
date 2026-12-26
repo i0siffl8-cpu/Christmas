@@ -181,26 +181,39 @@ html, body {
   box-shadow: 0 14px 38px rgba(0, 0, 0, 0.5), 0 0 36px rgba(255, 210, 120, 0.42);
 }
 
-.corner-qr-btn {
-  position: fixed;
-  right: 22px;
-  bottom: 20px;
-  background: rgba(42, 18, 22, 0.55);
-  border: 1px solid rgba(229, 183, 105, 0.28);
-  color: rgba(255, 232, 181, 0.65);
-  border-radius: 10px;
-  padding: 8px 13px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.2s, background 0.2s, color 0.2s;
-  opacity: 0.45;
+.splash-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 4.5vw, 64px);
+  flex-wrap: wrap;
 }
 
-.corner-qr-btn:hover {
-  opacity: 1;
-  background: rgba(84, 26, 36, 0.9);
+.splash-qr-box {
+  background: rgba(42, 18, 22, 0.72);
+  border: 1.5px solid rgba(229, 183, 105, 0.42);
+  border-radius: 18px;
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.splash-qr-box:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+}
+
+.splash-qr-caption {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
   color: var(--gold-bright);
+  letter-spacing: 0.03em;
 }
 
 /* ==================== TOP BAR ==================== */

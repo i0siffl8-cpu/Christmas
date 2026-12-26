@@ -282,6 +282,8 @@
 
   function renderQr() {
     const url = state.primaryHostUrl || new URL('./host.html', location.href).href;
+    const splashCanvas = document.getElementById('qr-splash');
+    if (splashCanvas) renderQrToCanvas(splashCanvas, url, 152);
     const modalUrl = document.getElementById('qr-modal-url');
     if (modalUrl) modalUrl.textContent = url;
     const modalCanvas = document.getElementById('qr-modal-canvas');
@@ -364,10 +366,9 @@
 
   async function startWebMode() {
     mode = 'web';
-    const statusEl = document.getElementById('peer-status');
     let pkg = { packageName: 'Рождество', packageAuthor: 'БШС', rounds: [] };
     try {
-      const res = await fetch('./packages/default.json');
+      const res = await fetch('./packages/default.json?v=6');
       if (res.ok) pkg = await res.json();
     } catch (e) {}
 
@@ -412,6 +413,9 @@
         conn.on('close', () => {
           peerConns = peerConns.filter(c => c !== conn);
         });
+      });
+      peer.on('disconnected', () => {
+        setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000);
       });
     }
   }
