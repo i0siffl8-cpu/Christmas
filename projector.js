@@ -133,7 +133,7 @@
       applyGameAction(state, payload);
       if (EDIT_ACTIONS.has(payload?.type)) {
         try {
-          localStorage.setItem('xmas_si_custom_pkg_v1', JSON.stringify({
+          localStorage.setItem('xmas_si_custom_pkg_v2', JSON.stringify({
             packageName: state.packageName,
             packageAuthor: state.packageAuthor,
             rounds: state.rounds
@@ -390,16 +390,16 @@
     mode = 'web';
     let pkg = { packageName: 'Рождество', packageAuthor: 'БШС', rounds: [] };
     try {
-      const saved = localStorage.getItem('xmas_si_custom_pkg_v1');
+      const saved = localStorage.getItem('xmas_si_custom_pkg_v2');
       if (saved) {
         pkg = JSON.parse(saved);
       } else {
-        const res = await fetch('./packages/default.json?v=10');
+        const res = await fetch('./packages/default.json?v=11');
         if (res.ok) pkg = await res.json();
       }
     } catch (e) {
       try {
-        const res = await fetch('./packages/default.json?v=10');
+        const res = await fetch('./packages/default.json?v=11');
         if (res.ok) pkg = await res.json();
       } catch (e2) {}
     }
