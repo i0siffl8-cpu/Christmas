@@ -241,8 +241,9 @@ body {
 }
 
 .host-q-btn.played {
-  opacity: 0.35;
-  text-decoration: line-through;
+  opacity: 0.38;
+  border-color: rgba(240, 199, 110, 0.2);
+  color: var(--muted);
   background: #111830;
 }
 

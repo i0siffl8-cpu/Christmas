@@ -354,20 +354,23 @@
       connectWebPeer();
       return;
     }
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 1200);
-      const res = await fetch('./api/state', { signal: ctrl.signal });
-      clearTimeout(t);
-      const ct = res.headers.get('content-type') || '';
-      if (res.ok && ct.includes('application/json')) {
-        mode = 'local';
-        state = await res.json();
-        renderAll();
-        connectLocalSse();
-        return;
-      }
-    } catch (e) {}
+    const isLocalHost = /^(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+    if (isLocalHost) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1200);
+        const res = await fetch('./api/state', { signal: ctrl.signal });
+        clearTimeout(t);
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          mode = 'local';
+          state = await res.json();
+          renderAll();
+          connectLocalSse();
+          return;
+        }
+      } catch (e) {}
+    }
     connectWebPeer();
   }
   init();

@@ -516,6 +516,8 @@ html, body {
   text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
   max-width: 92vw;
   margin-bottom: 1.8vh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .q-text.size-xl { font-size: clamp(50px, 8.4vh, 100px); }
@@ -568,6 +570,8 @@ html, body {
   font-weight: 800;
   line-height: 1.2;
   color: #ffffff;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .answer-text.ans-md { font-size: clamp(26px, 4.2vh, 50px); line-height: 1.28; }
