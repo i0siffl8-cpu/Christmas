@@ -160,13 +160,22 @@
         break;
       }
       case 'set_participant_mode':
-        if (act.mode === 'teams' || act.mode === 'players') {
-          const oldP = st.participantMode === 'players' ? 'Игрок ' : 'Команда ';
-          const newP = act.mode === 'players' ? 'Игрок ' : 'Команда ';
-          st.participantMode = act.mode;
-          for (const p of st.participants) {
-            if (p.name.startsWith(oldP)) p.name = newP + p.name.slice(oldP.length);
+        if (act.mode === 'teams' || act.mode === 'players' || act.mode === 'hall') {
+          if (act.mode === 'teams' || act.mode === 'players') {
+            const oldP = st.participantMode === 'players' ? 'Игрок ' : 'Команда ';
+            const newP = act.mode === 'players' ? 'Игрок ' : 'Команда ';
+            if (st.participantMode !== 'hall') {
+              for (const p of st.participants) {
+                if (p.name.startsWith(oldP)) p.name = newP + p.name.slice(oldP.length);
+              }
+            } else {
+              for (const p of st.participants) {
+                if (p.name.startsWith('Команда ') && newP === 'Игрок ') p.name = 'Игрок ' + p.name.slice(8);
+                else if (p.name.startsWith('Игрок ') && newP === 'Команда ') p.name = 'Команда ' + p.name.slice(6);
+              }
+            }
           }
+          st.participantMode = act.mode;
         }
         break;
       case 'toggle_qr':

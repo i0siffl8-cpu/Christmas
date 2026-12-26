@@ -980,16 +980,20 @@ namespace ChristmasSIGame
                     case "set_participant_mode":
                         {
                             string mode = GetStr(dict, "mode", "teams");
-                            if (mode == "teams" || mode == "players")
+                            if (mode == "teams" || mode == "players" || mode == "hall")
                             {
-                                string oldPrefix = State.participantMode == "players" ? "Игрок " : "Команда ";
-                                string newPrefix = mode == "players" ? "Игрок " : "Команда ";
-                                State.participantMode = mode;
-                                foreach (var p in State.participants)
+                                if (mode == "teams" || mode == "players")
                                 {
-                                    if (p.name.StartsWith(oldPrefix))
-                                        p.name = newPrefix + p.name.Substring(oldPrefix.Length);
+                                    string newPrefix = mode == "players" ? "Игрок " : "Команда ";
+                                    foreach (var p in State.participants)
+                                    {
+                                        if (p.name.StartsWith("Команда ") && newPrefix == "Игрок ")
+                                            p.name = "Игрок " + p.name.Substring(8);
+                                        else if (p.name.StartsWith("Игрок ") && newPrefix == "Команда ")
+                                            p.name = "Команда " + p.name.Substring(6);
+                                    }
                                 }
+                                State.participantMode = mode;
                             }
                         }
                         break;

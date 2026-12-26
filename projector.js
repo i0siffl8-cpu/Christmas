@@ -145,6 +145,12 @@
   function renderScores(containerId) {
     const el = document.getElementById(containerId);
     if (!el || !state) return;
+    if (state.participantMode === 'hall') {
+      el.style.display = 'none';
+      el.innerHTML = '';
+      return;
+    }
+    el.style.display = 'flex';
     const maxScore = Math.max(...state.participants.map(p => p.score), 1);
     const fx = state.lastScoreFx;
     const showFx = fx && fx.id !== lastScoreFxId && (Date.now() - fx.ts < 3500);
@@ -269,6 +275,11 @@
   function renderFinale() {
     const list = document.getElementById('podium-list');
     list.innerHTML = '';
+    if (state.participantMode === 'hall') {
+      list.style.display = 'none';
+      return;
+    }
+    list.style.display = 'flex';
     const sorted = [...state.participants].sort((a, b) => b.score - a.score);
     const medals = ['🥇', '🥈', '🥉'];
     sorted.forEach((p, idx) => {
