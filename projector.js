@@ -156,17 +156,28 @@
   function renderScores(containerId) {
     const el = document.getElementById(containerId);
     if (!el || !state) return;
-    if (state.participantMode === 'hall') {
-      el.style.display = 'none';
-      el.innerHTML = '';
-      return;
-    }
     el.style.display = 'flex';
-    const maxScore = Math.max(...state.participants.map(p => p.score), 1);
     const fx = state.lastScoreFx;
     const showFx = fx && fx.id !== lastScoreFxId && (Date.now() - fx.ts < 3500);
 
     el.innerHTML = '';
+    if (state.participantMode === 'hall') {
+      const card = document.createElement('div');
+      card.className = 'score-card leader';
+      card.innerHTML = `<div class="score-name">Общий счёт зала</div><div class="score-value">${state.hallScore || 0}</div>`;
+      if (showFx && fx.participantId === '__hall__') {
+        const pop = document.createElement('div');
+        pop.className = 'score-delta-pop ' + (fx.delta >= 0 ? 'pos' : 'neg');
+        pop.textContent = (fx.delta >= 0 ? '+' : '') + fx.delta;
+        card.appendChild(pop);
+      }
+      el.appendChild(card);
+      if (showFx) lastScoreFxId = fx.id;
+      return;
+    }
+
+    const maxScore = Math.max(...state.participants.map(p => p.score), 1);
+
     for (const p of state.participants) {
       const card = document.createElement('div');
       card.className = 'score-card' + (p.score > 0 && p.score === maxScore ? ' leader' : '');
@@ -286,11 +297,14 @@
   function renderFinale() {
     const list = document.getElementById('podium-list');
     list.innerHTML = '';
+    list.style.display = 'flex';
     if (state.participantMode === 'hall') {
-      list.style.display = 'none';
+      const row = document.createElement('div');
+      row.className = 'podium-row first';
+      row.innerHTML = `<span class="podium-rank">🏆</span><span class="podium-name">Общий счёт зала</span><span class="podium-score">${state.hallScore || 0}</span>`;
+      list.appendChild(row);
       return;
     }
-    list.style.display = 'flex';
     const sorted = [...state.participants].sort((a, b) => b.score - a.score);
     const medals = ['🥇', '🥈', '🥉'];
     sorted.forEach((p, idx) => {

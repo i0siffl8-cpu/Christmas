@@ -83,7 +83,8 @@ namespace ChristmasSIGame
         public ActiveQuestionRef activeQuestion = null;
         public bool answerRevealed = false;
         public List<string> played = new List<string>();
-        public string participantMode = "teams"; // teams | players
+        public string participantMode = "teams"; // teams | players | hall
+        public int hallScore = 0;
         public List<Participant> participants = new List<Participant>();
         public TimerState timer = new TimerState();
         public bool showQrOverlay = false;
@@ -925,12 +926,21 @@ namespace ChristmasSIGame
                         {
                             string pid = GetStr(dict, "participantId", "");
                             int delta = GetInt(dict, "delta", 0);
-                            var p = State.participants.FirstOrDefault(x => x.id == pid);
-                            if (p != null)
+                            if (pid == "__hall__")
                             {
-                                p.score += delta;
+                                State.hallScore += delta;
                                 ScoreFxCounter++;
-                                State.lastScoreFx = new ScoreFxEvent { id = ScoreFxCounter, participantId = pid, delta = delta, ts = NowMs() };
+                                State.lastScoreFx = new ScoreFxEvent { id = ScoreFxCounter, participantId = "__hall__", delta = delta, ts = NowMs() };
+                            }
+                            else
+                            {
+                                var p = State.participants.FirstOrDefault(x => x.id == pid);
+                                if (p != null)
+                                {
+                                    p.score += delta;
+                                    ScoreFxCounter++;
+                                    State.lastScoreFx = new ScoreFxEvent { id = ScoreFxCounter, participantId = pid, delta = delta, ts = NowMs() };
+                                }
                             }
                         }
                         break;
@@ -939,8 +949,12 @@ namespace ChristmasSIGame
                         {
                             string pid = GetStr(dict, "participantId", "");
                             int sc = GetInt(dict, "score", 0);
-                            var p = State.participants.FirstOrDefault(x => x.id == pid);
-                            if (p != null) p.score = sc;
+                            if (pid == "__hall__") State.hallScore = sc;
+                            else
+                            {
+                                var p = State.participants.FirstOrDefault(x => x.id == pid);
+                                if (p != null) p.score = sc;
+                            }
                         }
                         break;
 
@@ -1022,6 +1036,7 @@ namespace ChristmasSIGame
                         State.activeQuestion = null;
                         State.answerRevealed = false;
                         State.played.Clear();
+                        State.hallScore = 0;
                         foreach (var p in State.participants) p.score = 0;
                         State.timer.running = false;
                         State.timer.remaining = State.timer.duration;

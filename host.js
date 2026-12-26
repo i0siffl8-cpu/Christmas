@@ -71,38 +71,39 @@
 
       const scCard = document.getElementById('hq-scores-card');
       const isHall = state.participantMode === 'hall';
-      if (scCard) scCard.style.display = isHall ? 'none' : 'block';
+      if (scCard) scCard.style.display = 'block';
 
       const scList = document.getElementById('hq-score-actions');
       scList.innerHTML = '';
-      if (!isHall) {
-        for (const p of state.participants) {
-          const row = document.createElement('div');
-          row.className = 'score-action-row';
+      const scoreTargets = isHall
+        ? [{ id: '__hall__', name: '🙌 Общий счёт зала', score: state.hallScore || 0 }]
+        : state.participants;
+      for (const p of scoreTargets) {
+        const row = document.createElement('div');
+        row.className = 'score-action-row';
 
-          const info = document.createElement('div');
-          info.className = 'sa-info';
-          info.innerHTML = `<div class="sa-name">${escapeHtml(p.name)}</div><div class="sa-score">Счёт: ${p.score}</div>`;
+        const info = document.createElement('div');
+        info.className = 'sa-info';
+        info.innerHTML = `<div class="sa-name">${escapeHtml(p.name)}</div><div class="sa-score">Счёт: ${p.score}</div>`;
 
-          const btns = document.createElement('div');
-          btns.className = 'sa-btns';
+        const btns = document.createElement('div');
+        btns.className = 'sa-btns';
 
-          const plus = document.createElement('button');
-          plus.className = 'btn btn-plus';
-          plus.textContent = `+${q.price}`;
-          plus.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: q.price, sound: '' });
+        const plus = document.createElement('button');
+        plus.className = 'btn btn-plus';
+        plus.textContent = `+${q.price}`;
+        plus.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: q.price, sound: '' });
 
-          const minus = document.createElement('button');
-          minus.className = 'btn btn-minus';
-          minus.textContent = `−${q.price}`;
-          minus.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: -q.price, sound: '' });
+        const minus = document.createElement('button');
+        minus.className = 'btn btn-minus';
+        minus.textContent = `−${q.price}`;
+        minus.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: -q.price, sound: '' });
 
-          btns.appendChild(plus);
-          btns.appendChild(minus);
-          row.appendChild(info);
-          row.appendChild(btns);
-          scList.appendChild(row);
-        }
+        btns.appendChild(plus);
+        btns.appendChild(minus);
+        row.appendChild(info);
+        row.appendChild(btns);
+        scList.appendChild(row);
       }
     } else {
       qPanel.style.display = 'none';
@@ -162,10 +163,15 @@
 
       const csCard = document.getElementById('h-compact-scores-card');
       const isHallBoard = state.participantMode === 'hall';
-      if (csCard) csCard.style.display = isHallBoard ? 'none' : 'block';
+      if (csCard) csCard.style.display = 'block';
       const cs = document.getElementById('h-compact-scores');
       cs.innerHTML = '';
-      if (!isHallBoard) {
+      if (isHallBoard) {
+        const div = document.createElement('div');
+        div.className = 'compact-score-pill';
+        div.innerHTML = `<span>🙌 Весь зал</span><strong style="color:#f0c76e">${state.hallScore || 0}</strong>`;
+        cs.appendChild(div);
+      } else {
         for (const p of state.participants) {
           const div = document.createElement('div');
           div.className = 'compact-score-pill';
@@ -183,7 +189,11 @@
     document.getElementById('mode-players').classList.toggle('active', state.participantMode === 'players');
     document.getElementById('mode-hall-hint').style.display = isHall ? 'block' : 'none';
     document.getElementById('h-participants-card').style.display = isHall ? 'none' : 'block';
-    if (isHall) return;
+    if (isHall) {
+      const hIn = document.getElementById('h-hall-score-in');
+      if (hIn && document.activeElement !== hIn) hIn.value = state.hallScore || 0;
+      return;
+    }
 
     const activeEl = document.activeElement;
     const isEditingHere = activeEl && activeEl.closest && activeEl.closest('#h-participants-list');
@@ -597,6 +607,9 @@
   };
 
   document.getElementById('mode-hall').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'hall' });
+  document.getElementById('h-hall-m100').onclick = () => sendAction({ type: 'score_delta', participantId: '__hall__', delta: -100, sound: '' });
+  document.getElementById('h-hall-p100').onclick = () => sendAction({ type: 'score_delta', participantId: '__hall__', delta: 100, sound: '' });
+  document.getElementById('h-hall-score-in').onchange = (e) => sendAction({ type: 'score_set', participantId: '__hall__', score: parseInt(e.target.value, 10) || 0 });
   document.getElementById('mode-teams').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'teams' });
   document.getElementById('mode-players').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'players' });
   document.getElementById('h-btn-add-p').onclick = () => sendAction({ type: 'add_participant' });

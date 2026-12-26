@@ -14,6 +14,7 @@
       answerRevealed: false,
       played: [],
       participantMode: 'teams',
+      hallScore: 0,
       participants: [
         { id: 'p1', name: 'Команда 1', score: 0 },
         { id: 'p2', name: 'Команда 2', score: 0 },
@@ -124,9 +125,15 @@
         break;
       }
       case 'score_delta': {
+        const delta = Number(act.delta) || 0;
+        if (act.participantId === '__hall__') {
+          st.hallScore = (st.hallScore || 0) + delta;
+          scoreFxCounter++;
+          st.lastScoreFx = { id: scoreFxCounter, participantId: '__hall__', delta, ts: Date.now() };
+          break;
+        }
         const p = st.participants.find(x => x.id === act.participantId);
         if (p) {
-          const delta = Number(act.delta) || 0;
           p.score += delta;
           scoreFxCounter++;
           st.lastScoreFx = { id: scoreFxCounter, participantId: p.id, delta, ts: Date.now() };
@@ -134,6 +141,10 @@
         break;
       }
       case 'score_set': {
+        if (act.participantId === '__hall__') {
+          st.hallScore = Number(act.score) || 0;
+          break;
+        }
         const p = st.participants.find(x => x.id === act.participantId);
         if (p) p.score = Number(act.score) || 0;
         break;
@@ -212,6 +223,7 @@
         st.activeQuestion = null;
         st.answerRevealed = false;
         st.played = [];
+        st.hallScore = 0;
         for (const p of st.participants) p.score = 0;
         st.timer.running = false;
         st.timer.remaining = st.timer.duration;
