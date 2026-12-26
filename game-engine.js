@@ -14,6 +14,7 @@
       answerRevealed: false,
       played: [],
       participantMode: 'teams',
+      hallName: 'Общий счёт зала',
       hallScore: 0,
       participants: [
         { id: 'p1', name: 'Команда 1', score: 0 },
@@ -165,8 +166,12 @@
         }
         break;
       case 'rename_participant': {
-        const p = st.participants.find(x => x.id === act.participantId);
         const nm = String(act.name || '').trim();
+        if (act.participantId === '__hall__' && nm) {
+          st.hallName = nm;
+          break;
+        }
+        const p = st.participants.find(x => x.id === act.participantId);
         if (p && nm) p.name = nm;
         break;
       }

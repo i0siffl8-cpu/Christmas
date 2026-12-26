@@ -76,7 +76,7 @@
       const scList = document.getElementById('hq-score-actions');
       scList.innerHTML = '';
       const scoreTargets = isHall
-        ? [{ id: '__hall__', name: '🙌 Общий счёт зала', score: state.hallScore || 0 }]
+        ? [{ id: '__hall__', name: '🙌 ' + (state.hallName || 'Общий счёт зала'), score: state.hallScore || 0 }]
         : state.participants;
       for (const p of scoreTargets) {
         const row = document.createElement('div');
@@ -169,7 +169,7 @@
       if (isHallBoard) {
         const div = document.createElement('div');
         div.className = 'compact-score-pill';
-        div.innerHTML = `<span>🙌 Весь зал</span><strong style="color:#f0c76e">${state.hallScore || 0}</strong>`;
+        div.innerHTML = `<span>🙌 ${escapeHtml(state.hallName || 'Весь зал')}</span><strong style="color:#f0c76e">${state.hallScore || 0}</strong>`;
         cs.appendChild(div);
       } else {
         for (const p of state.participants) {
@@ -190,6 +190,8 @@
     document.getElementById('mode-hall-hint').style.display = isHall ? 'block' : 'none';
     document.getElementById('h-participants-card').style.display = isHall ? 'none' : 'block';
     if (isHall) {
+      const hNameIn = document.getElementById('h-hall-name-in');
+      if (hNameIn && document.activeElement !== hNameIn) hNameIn.value = state.hallName || 'Общий счёт зала';
       const hIn = document.getElementById('h-hall-score-in');
       if (hIn && document.activeElement !== hIn) hIn.value = state.hallScore || 0;
       return;
@@ -607,6 +609,7 @@
   };
 
   document.getElementById('mode-hall').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'hall' });
+  document.getElementById('h-hall-name-in').onchange = (e) => sendAction({ type: 'rename_participant', participantId: '__hall__', name: e.target.value });
   document.getElementById('h-hall-m100').onclick = () => sendAction({ type: 'score_delta', participantId: '__hall__', delta: -100, sound: '' });
   document.getElementById('h-hall-p100').onclick = () => sendAction({ type: 'score_delta', participantId: '__hall__', delta: 100, sound: '' });
   document.getElementById('h-hall-score-in').onchange = (e) => sendAction({ type: 'score_set', participantId: '__hall__', score: parseInt(e.target.value, 10) || 0 });

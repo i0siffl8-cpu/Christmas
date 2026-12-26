@@ -164,7 +164,7 @@
     if (state.participantMode === 'hall') {
       const card = document.createElement('div');
       card.className = 'score-card leader';
-      card.innerHTML = `<div class="score-name">Общий счёт зала</div><div class="score-value">${state.hallScore || 0}</div>`;
+      card.innerHTML = `<div class="score-name">${escapeHtml(state.hallName || 'Общий счёт зала')}</div><div class="score-value">${state.hallScore || 0}</div>`;
       if (showFx && fx.participantId === '__hall__') {
         const pop = document.createElement('div');
         pop.className = 'score-delta-pop ' + (fx.delta >= 0 ? 'pos' : 'neg');
@@ -304,7 +304,7 @@
     if (state.participantMode === 'hall') {
       const row = document.createElement('div');
       row.className = 'podium-row first';
-      row.innerHTML = `<span class="podium-rank">🏆</span><span class="podium-name">Общий счёт зала</span><span class="podium-score">${state.hallScore || 0}</span>`;
+      row.innerHTML = `<span class="podium-rank">🏆</span><span class="podium-name">${escapeHtml(state.hallName || 'Общий счёт зала')}</span><span class="podium-score">${state.hallScore || 0}</span>`;
       list.appendChild(row);
       return;
     }

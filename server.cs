@@ -84,6 +84,7 @@ namespace ChristmasSIGame
         public bool answerRevealed = false;
         public List<string> played = new List<string>();
         public string participantMode = "teams"; // teams | players | hall
+        public string hallName = "Общий счёт зала";
         public int hallScore = 0;
         public List<Participant> participants = new List<Participant>();
         public TimerState timer = new TimerState();
@@ -986,8 +987,12 @@ namespace ChristmasSIGame
                         {
                             string pid = GetStr(dict, "participantId", "");
                             string name = GetStr(dict, "name", "").Trim();
-                            var p = State.participants.FirstOrDefault(x => x.id == pid);
-                            if (p != null && name.Length > 0) p.name = name;
+                            if (pid == "__hall__" && name.Length > 0) State.hallName = name;
+                            else
+                            {
+                                var p = State.participants.FirstOrDefault(x => x.id == pid);
+                                if (p != null && name.Length > 0) p.name = name;
+                            }
                         }
                         break;
 
