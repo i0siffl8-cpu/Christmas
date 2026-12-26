@@ -224,9 +224,9 @@
   }
 
   const TRACK_TITLES = [
-    'Deck the Halls',
-    'We Wish You a Merry Christmas',
-    'Jingle Bells'
+    'Hot Swing (Биг-бэнд джаз)',
+    'George Street Shuffle (Быстрый джаз)',
+    'Funkorama (Фанк)'
   ];
 
   function renderAudioTab() {

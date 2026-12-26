@@ -25,9 +25,9 @@
   }
 
   const BGM_TRACKS = [
-    { file: './sounds/bgm_deck_the_halls.mp3', title: 'Deck the Halls' },
-    { file: './sounds/bgm_merry_christmas.mp3', title: 'We Wish You a Merry Christmas' },
-    { file: './sounds/bgm_jingle_bells.mp3', title: 'Jingle Bells' }
+    { file: './sounds/bgm_hot_swing.mp3', title: 'Hot Swing (Биг-бэнд джаз)' },
+    { file: './sounds/bgm_jazz_shuffle.mp3', title: 'George Street Shuffle (Быстрый джаз)' },
+    { file: './sounds/bgm_funkorama.mp3', title: 'Funkorama (Фанк)' }
   ];
 
   let currentTrackIndex = 0;
