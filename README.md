@@ -28,5 +28,5 @@
 
 ## 🎵 Музыкальные кредиты (CC BY 4.0)
 
-Фоновые инструментальные треки (джаз, свинг, фанк):
-*Hot Swing*, *George Street Shuffle*, *Funkorama* — Kevin MacLeod (`incompetech.com`), Licensed under Creative Commons: By Attribution 4.0 License (`http://creativecommons.org/licenses/by/4.0/`).
+Фоновые инструментальные треки (джаз, свинг, фанк и рождественские гимны):
+*Hot Swing*, *George Street Shuffle*, *Funkorama*, *Angels We Have Heard on High*, *Up on a Housetop* — Kevin MacLeod (`incompetech.com`), Licensed under Creative Commons: By Attribution 4.0 License (`http://creativecommons.org/licenses/by/4.0/`), а также *Let's All Dance This Christmas* (Mixkit Free License).

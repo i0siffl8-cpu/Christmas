@@ -27,7 +27,10 @@
   const BGM_TRACKS = [
     { file: './sounds/bgm_hot_swing.mp3', title: 'Hot Swing (Биг-бэнд джаз)' },
     { file: './sounds/bgm_jazz_shuffle.mp3', title: 'George Street Shuffle (Быстрый джаз)' },
-    { file: './sounds/bgm_funkorama.mp3', title: 'Funkorama (Фанк)' }
+    { file: './sounds/bgm_funkorama.mp3', title: 'Funkorama (Фанк)' },
+    { file: './sounds/bgm_angels.mp3', title: 'Ангелов к нам весть дошла' },
+    { file: './sounds/bgm_housetop.mp3', title: 'Up on a Housetop (Быстрый гимн)' },
+    { file: './sounds/bgm_christmas_dance.mp3', title: 'Рождественский грув' }
   ];
 
   let currentTrackIndex = 0;

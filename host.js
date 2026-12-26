@@ -226,7 +226,10 @@
   const TRACK_TITLES = [
     'Hot Swing (Биг-бэнд джаз)',
     'George Street Shuffle (Быстрый джаз)',
-    'Funkorama (Фанк)'
+    'Funkorama (Фанк)',
+    'Ангелов к нам весть дошла',
+    'Up on a Housetop (Быстрый гимн)',
+    'Рождественский грув'
   ];
 
   function renderAudioTab() {
