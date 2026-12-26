@@ -217,6 +217,66 @@
         st.timer.remaining = st.timer.duration;
         st.view = 'board';
         break;
+      case 'edit_question': {
+        const q = st.rounds[act.roundIndex]?.themes[act.themeIndex]?.questions[act.questionIndex];
+        if (q) {
+          if (act.price !== undefined) q.price = parseInt(act.price, 10) || 100;
+          if (act.text !== undefined) q.text = String(act.text);
+          if (act.answer !== undefined) q.answer = String(act.answer);
+        }
+        break;
+      }
+      case 'add_question': {
+        const th = st.rounds[act.roundIndex]?.themes[act.themeIndex];
+        if (th) {
+          const nextPrice = th.questions.length ? (th.questions[th.questions.length - 1].price + 100) : 100;
+          th.questions.push({
+            price: parseInt(act.price, 10) || nextPrice,
+            text: String(act.text || 'Новый вопрос'),
+            answer: String(act.answer || 'Ответ'),
+            mediaType: '',
+            mediaUrl: '',
+            comment: ''
+          });
+        }
+        break;
+      }
+      case 'delete_question': {
+        const th = st.rounds[act.roundIndex]?.themes[act.themeIndex];
+        if (th && th.questions.length > 1 && act.questionIndex >= 0 && act.questionIndex < th.questions.length) {
+          th.questions.splice(act.questionIndex, 1);
+          st.activeQuestion = null;
+        }
+        break;
+      }
+      case 'rename_theme': {
+        const th = st.rounds[act.roundIndex]?.themes[act.themeIndex];
+        const nm = String(act.name || '').trim();
+        if (th && nm) th.name = nm;
+        break;
+      }
+      case 'add_theme': {
+        const r = st.rounds[act.roundIndex];
+        if (r) {
+          r.themes.push({
+            name: String(act.name || 'Новая тема').trim() || 'Новая тема',
+            questions: [
+              { price: 100, text: 'Вопрос на 100', answer: 'Ответ', mediaType: '', mediaUrl: '', comment: '' },
+              { price: 200, text: 'Вопрос на 200', answer: 'Ответ', mediaType: '', mediaUrl: '', comment: '' },
+              { price: 300, text: 'Вопрос на 300', answer: 'Ответ', mediaType: '', mediaUrl: '', comment: '' }
+            ]
+          });
+        }
+        break;
+      }
+      case 'delete_theme': {
+        const r = st.rounds[act.roundIndex];
+        if (r && r.themes.length > 1 && act.themeIndex >= 0 && act.themeIndex < r.themes.length) {
+          r.themes.splice(act.themeIndex, 1);
+          st.activeQuestion = null;
+        }
+        break;
+      }
     }
     return st;
   }

@@ -2,6 +2,9 @@
   let state = null;
   let mode = 'detecting'; // 'local' | 'web'
   let lastParticipantsSig = '';
+  let lastEditorSig = '';
+  let editorRoundIdx = 0;
+  let editingQKey = null; // "r-t-q"
   let peer = null;
   let conn = null;
   let bc = null;
@@ -268,10 +271,191 @@
       `Загружен пакет: «${state.packageName}» (${state.rounds.length} раунд.)`;
   }
 
+  function renderEditorTab() {
+    if (!state || !state.rounds.length) return;
+    if (editorRoundIdx >= state.rounds.length) editorRoundIdx = 0;
+
+    // Rounds bar in editor
+    const rBar = document.getElementById('e-rounds-bar');
+    rBar.innerHTML = '';
+    state.rounds.forEach((r, idx) => {
+      const pill = document.createElement('button');
+      pill.className = 'round-pill' + (idx === editorRoundIdx ? ' active' : '');
+      pill.textContent = r.name;
+      pill.onclick = () => {
+        editorRoundIdx = idx;
+        editingQKey = null;
+        lastEditorSig = '';
+        renderEditorTab();
+      };
+      rBar.appendChild(pill);
+    });
+
+    // Avoid rebuilding while user is editing an input/textarea inside editor
+    const activeEl = document.activeElement;
+    const isTypingInEditor = activeEl && activeEl.closest && activeEl.closest('#e-themes-list');
+    const sig = JSON.stringify({ r: editorRoundIdx, edit: editingQKey, round: state.rounds[editorRoundIdx] });
+    if (isTypingInEditor && sig === lastEditorSig) return;
+    lastEditorSig = sig;
+
+    const round = state.rounds[editorRoundIdx];
+    document.getElementById('e-round-caption').textContent = `${round.name} (${round.themes.length} тем)`;
+
+    const wrap = document.getElementById('e-themes-list');
+    wrap.innerHTML = '';
+
+    round.themes.forEach((theme, tIdx) => {
+      const card = document.createElement('div');
+      card.className = 'e-theme-card';
+
+      const head = document.createElement('div');
+      head.className = 'e-theme-head';
+
+      const tInput = document.createElement('input');
+      tInput.className = 'p-input';
+      tInput.value = theme.name;
+      tInput.onchange = () => sendAction({ type: 'rename_theme', roundIndex: editorRoundIdx, themeIndex: tIdx, name: tInput.value });
+
+      const addQBtn = document.createElement('button');
+      addQBtn.className = 'btn btn-ghost small';
+      addQBtn.textContent = '+ Вопрос';
+      addQBtn.onclick = () => {
+        editingQKey = `${editorRoundIdx}-${tIdx}-${theme.questions.length}`;
+        sendAction({ type: 'add_question', roundIndex: editorRoundIdx, themeIndex: tIdx });
+      };
+
+      const delTBtn = document.createElement('button');
+      delTBtn.className = 'btn btn-danger small';
+      delTBtn.textContent = '✕';
+      delTBtn.disabled = round.themes.length <= 1;
+      delTBtn.onclick = () => {
+        if (confirm(`Удалить тему «${theme.name}»?`)) {
+          sendAction({ type: 'delete_theme', roundIndex: editorRoundIdx, themeIndex: tIdx });
+        }
+      };
+
+      head.appendChild(tInput);
+      head.appendChild(addQBtn);
+      head.appendChild(delTBtn);
+      card.appendChild(head);
+
+      theme.questions.forEach((q, qIdx) => {
+        const key = `${editorRoundIdx}-${tIdx}-${qIdx}`;
+        const item = document.createElement('div');
+        item.className = 'e-q-item';
+
+        if (editingQKey === key) {
+          const form = document.createElement('div');
+          form.className = 'e-edit-form';
+
+          const pRow = document.createElement('div');
+          pRow.className = 'row-between';
+          pRow.innerHTML = '<span style="font-size:13px;color:#b8b0a0;">Номинал (очки):</span>';
+          const priceIn = document.createElement('input');
+          priceIn.className = 'p-input p-score-input';
+          priceIn.type = 'number';
+          priceIn.value = q.price;
+          pRow.appendChild(priceIn);
+
+          const qArea = document.createElement('textarea');
+          qArea.className = 'e-textarea';
+          qArea.placeholder = 'Текст вопроса';
+          qArea.value = q.text || '';
+
+          const aArea = document.createElement('textarea');
+          aArea.className = 'e-textarea';
+          aArea.placeholder = 'Правильный ответ';
+          aArea.value = q.answer || '';
+
+          const fBtns = document.createElement('div');
+          fBtns.className = 'e-form-btns';
+
+          const saveBtn = document.createElement('button');
+          saveBtn.className = 'btn btn-gold small';
+          saveBtn.textContent = '💾 Сохранить';
+          saveBtn.onclick = () => {
+            editingQKey = null;
+            lastEditorSig = '';
+            sendAction({
+              type: 'edit_question',
+              roundIndex: editorRoundIdx,
+              themeIndex: tIdx,
+              questionIndex: qIdx,
+              price: parseInt(priceIn.value, 10) || 100,
+              text: qArea.value,
+              answer: aArea.value
+            });
+          };
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.className = 'btn btn-ghost small';
+          cancelBtn.textContent = 'Отмена';
+          cancelBtn.onclick = () => {
+            editingQKey = null;
+            lastEditorSig = '';
+            renderEditorTab();
+          };
+
+          const delQBtn = document.createElement('button');
+          delQBtn.className = 'btn btn-danger small';
+          delQBtn.textContent = '🗑 Удалить';
+          delQBtn.disabled = theme.questions.length <= 1;
+          delQBtn.onclick = () => {
+            if (confirm('Удалить этот вопрос?')) {
+              editingQKey = null;
+              lastEditorSig = '';
+              sendAction({ type: 'delete_question', roundIndex: editorRoundIdx, themeIndex: tIdx, questionIndex: qIdx });
+            }
+          };
+
+          fBtns.appendChild(saveBtn);
+          fBtns.appendChild(cancelBtn);
+          fBtns.appendChild(delQBtn);
+
+          form.appendChild(pRow);
+          form.appendChild(qArea);
+          form.appendChild(aArea);
+          form.appendChild(fBtns);
+          item.appendChild(form);
+        } else {
+          const top = document.createElement('div');
+          top.className = 'e-q-top';
+          top.innerHTML = `<span class="e-q-price">${q.price}</span>`;
+          const editBtn = document.createElement('button');
+          editBtn.className = 'btn btn-ghost small';
+          editBtn.textContent = '✏️ Изменить';
+          editBtn.onclick = () => {
+            editingQKey = key;
+            lastEditorSig = '';
+            renderEditorTab();
+          };
+          top.appendChild(editBtn);
+
+          const qt = document.createElement('div');
+          qt.className = 'e-q-text';
+          qt.textContent = q.text || '(медиа-вопрос)';
+
+          const qa = document.createElement('div');
+          qa.className = 'e-q-ans';
+          qa.textContent = 'Ответ: ' + (q.answer || '');
+
+          item.appendChild(top);
+          item.appendChild(qt);
+          item.appendChild(qa);
+        }
+
+        card.appendChild(item);
+      });
+
+      wrap.appendChild(card);
+    });
+  }
+
   function renderAll() {
     if (!state) return;
     document.getElementById('host-pkg-sub').textContent = state.packageName || 'Рождество';
     renderGameTab();
+    renderEditorTab();
     renderParticipantsTab();
     renderAudioTab();
   }
@@ -404,6 +588,13 @@
   };
   document.getElementById('h-btn-close-played').onclick = () => sendAction({ type: 'close_question', markPlayed: true });
   document.getElementById('h-btn-close-keep').onclick = () => sendAction({ type: 'close_question', markPlayed: false });
+
+  document.getElementById('e-btn-add-theme').onclick = () => {
+    const nm = prompt('Название новой темы:', 'Новая тема');
+    if (nm && nm.trim()) {
+      sendAction({ type: 'add_theme', roundIndex: editorRoundIdx, name: nm.trim() });
+    }
+  };
 
   document.getElementById('mode-hall').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'hall' });
   document.getElementById('mode-teams').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'teams' });

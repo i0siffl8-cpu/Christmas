@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Пульт ведущего — Рождественская Своя Игра</title>
-  <link rel="stylesheet" href="./host.css?v=9" />
+  <link rel="stylesheet" href="./host.css?v=10" />
 </head>
 <body>
   <header class="host-header">
@@ -18,10 +18,11 @@
     <div id="conn-badge" class="conn-badge">● Подключение...</div>
   </header>
 
-  <nav class="host-tabs">
+  <nav class="host-tabs host-tabs-4">
     <button class="tab-btn active" data-tab="game">🎮 Игра</button>
+    <button class="tab-btn" data-tab="editor">📝 Вопросы</button>
     <button class="tab-btn" data-tab="participants">👥 Участники</button>
-    <button class="tab-btn" data-tab="audio">🔔 Звуки и Пакет</button>
+    <button class="tab-btn" data-tab="audio">🔔 Звуки</button>
   </nav>
 
   <main class="host-main">
@@ -74,6 +75,15 @@
           <div id="h-compact-scores" class="compact-scores"></div>
         </div>
       </div>
+    </section>
+
+    <section id="tab-editor" class="tab-pane">
+      <div class="rounds-bar" id="e-rounds-bar"></div>
+      <div class="row-between" style="margin-bottom:10px;">
+        <div id="e-round-caption" style="font-size:14px;color:#f0c76e;font-weight:700;">Все вопросы раунда</div>
+        <button id="e-btn-add-theme" class="btn btn-gold small">+ Тема</button>
+      </div>
+      <div id="e-themes-list" class="editor-themes-list"></div>
     </section>
 
     <section id="tab-participants" class="tab-pane">
@@ -171,7 +181,7 @@
   </main>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="./siq-parser.js?v=9"></script>
-  <script src="./host.js?v=9"></script>
+  <script src="./siq-parser.js?v=10"></script>
+  <script src="./host.js?v=10"></script>
 </body>
 </html>

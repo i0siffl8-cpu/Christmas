@@ -118,6 +118,8 @@
     }
   }
 
+  const EDIT_ACTIONS = new Set(['edit_question', 'add_question', 'delete_question', 'rename_theme', 'add_theme', 'delete_theme', 'load_package']);
+
   async function sendAction(payload) {
     if (mode === 'local') {
       try {
@@ -129,6 +131,15 @@
       } catch (e) {}
     } else if (mode === 'web' && state) {
       applyGameAction(state, payload);
+      if (EDIT_ACTIONS.has(payload?.type)) {
+        try {
+          localStorage.setItem('xmas_si_custom_pkg_v1', JSON.stringify({
+            packageName: state.packageName,
+            packageAuthor: state.packageAuthor,
+            rounds: state.rounds
+          }));
+        } catch (e) {}
+      }
       renderAll();
       broadcastWebState();
     }
@@ -379,9 +390,19 @@
     mode = 'web';
     let pkg = { packageName: 'Рождество', packageAuthor: 'БШС', rounds: [] };
     try {
-      const res = await fetch('./packages/default.json?v=6');
-      if (res.ok) pkg = await res.json();
-    } catch (e) {}
+      const saved = localStorage.getItem('xmas_si_custom_pkg_v1');
+      if (saved) {
+        pkg = JSON.parse(saved);
+      } else {
+        const res = await fetch('./packages/default.json?v=10');
+        if (res.ok) pkg = await res.json();
+      }
+    } catch (e) {
+      try {
+        const res = await fetch('./packages/default.json?v=10');
+        if (res.ok) pkg = await res.json();
+      } catch (e2) {}
+    }
 
     state = createInitialState(pkg);
 

@@ -1028,6 +1028,93 @@ namespace ChristmasSIGame
                         State.timer.updatedAt = NowMs();
                         State.view = "board";
                         break;
+
+                    case "edit_question":
+                        {
+                            int r = GetInt(dict, "roundIndex", -1);
+                            int t = GetInt(dict, "themeIndex", -1);
+                            int q = GetInt(dict, "questionIndex", -1);
+                            if (r >= 0 && r < State.rounds.Count && t >= 0 && t < State.rounds[r].themes.Count && q >= 0 && q < State.rounds[r].themes[t].questions.Count)
+                            {
+                                var item = State.rounds[r].themes[t].questions[q];
+                                if (dict.ContainsKey("price")) item.price = GetInt(dict, "price", item.price);
+                                if (dict.ContainsKey("text")) item.text = GetStr(dict, "text", item.text);
+                                if (dict.ContainsKey("answer")) item.answer = GetStr(dict, "answer", item.answer);
+                            }
+                        }
+                        break;
+
+                    case "add_question":
+                        {
+                            int r = GetInt(dict, "roundIndex", -1);
+                            int t = GetInt(dict, "themeIndex", -1);
+                            if (r >= 0 && r < State.rounds.Count && t >= 0 && t < State.rounds[r].themes.Count)
+                            {
+                                var qs = State.rounds[r].themes[t].questions;
+                                int nextP = qs.Count > 0 ? qs[qs.Count - 1].price + 100 : 100;
+                                qs.Add(new QuestionItem
+                                {
+                                    price = GetInt(dict, "price", nextP),
+                                    text = GetStr(dict, "text", "Новый вопрос"),
+                                    answer = GetStr(dict, "answer", "Ответ"),
+                                    mediaType = "",
+                                    mediaUrl = "",
+                                    comment = ""
+                                });
+                            }
+                        }
+                        break;
+
+                    case "delete_question":
+                        {
+                            int r = GetInt(dict, "roundIndex", -1);
+                            int t = GetInt(dict, "themeIndex", -1);
+                            int q = GetInt(dict, "questionIndex", -1);
+                            if (r >= 0 && r < State.rounds.Count && t >= 0 && t < State.rounds[r].themes.Count && State.rounds[r].themes[t].questions.Count > 1 && q >= 0 && q < State.rounds[r].themes[t].questions.Count)
+                            {
+                                State.rounds[r].themes[t].questions.RemoveAt(q);
+                                State.activeQuestion = null;
+                            }
+                        }
+                        break;
+
+                    case "rename_theme":
+                        {
+                            int r = GetInt(dict, "roundIndex", -1);
+                            int t = GetInt(dict, "themeIndex", -1);
+                            string nm = GetStr(dict, "name", "").Trim();
+                            if (r >= 0 && r < State.rounds.Count && t >= 0 && t < State.rounds[r].themes.Count && nm.Length > 0)
+                                State.rounds[r].themes[t].name = nm;
+                        }
+                        break;
+
+                    case "add_theme":
+                        {
+                            int r = GetInt(dict, "roundIndex", -1);
+                            if (r >= 0 && r < State.rounds.Count)
+                            {
+                                string nm = GetStr(dict, "name", "Новая тема").Trim();
+                                if (nm.Length == 0) nm = "Новая тема";
+                                var th = new ThemeItem { name = nm };
+                                th.questions.Add(new QuestionItem { price = 100, text = "Вопрос на 100", answer = "Ответ", mediaType = "", mediaUrl = "", comment = "" });
+                                th.questions.Add(new QuestionItem { price = 200, text = "Вопрос на 200", answer = "Ответ", mediaType = "", mediaUrl = "", comment = "" });
+                                th.questions.Add(new QuestionItem { price = 300, text = "Вопрос на 300", answer = "Ответ", mediaType = "", mediaUrl = "", comment = "" });
+                                State.rounds[r].themes.Add(th);
+                            }
+                        }
+                        break;
+
+                    case "delete_theme":
+                        {
+                            int r = GetInt(dict, "roundIndex", -1);
+                            int t = GetInt(dict, "themeIndex", -1);
+                            if (r >= 0 && r < State.rounds.Count && State.rounds[r].themes.Count > 1 && t >= 0 && t < State.rounds[r].themes.Count)
+                            {
+                                State.rounds[r].themes.RemoveAt(t);
+                                State.activeQuestion = null;
+                            }
+                        }
+                        break;
                 }
             }
         }
