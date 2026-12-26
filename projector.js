@@ -436,6 +436,40 @@
     else overlay.classList.remove('open');
   }
 
+  function renderScripture() {
+    const scr = state.scripture || { index: 0, slideIndex: 0, customTitle: '', customText: '' };
+    const list = window.DEFAULT_SCRIPTURES || [];
+    let title = '';
+    let text = '';
+    let pager = '';
+
+    if (scr.customText) {
+      title = scr.customTitle || 'Писание';
+      text = scr.customText;
+      pager = '';
+    } else {
+      const item = list[scr.index] || list[0];
+      if (item) {
+        const sIdx = Math.max(0, Math.min(item.slides.length - 1, scr.slideIndex || 0));
+        title = item.title;
+        text = item.slides[sIdx] || '';
+        pager = item.slides.length > 1 ? `${sIdx + 1} / ${item.slides.length}` : '';
+      }
+    }
+
+    const refTop = document.getElementById('scr-ref-top');
+    const titleEl = document.getElementById('scr-title');
+    const textEl = document.getElementById('scr-text');
+    const pagerEl = document.getElementById('scr-pager');
+    if (refTop) refTop.textContent = title;
+    if (titleEl) titleEl.textContent = title;
+    if (textEl) {
+      textEl.textContent = text;
+      textEl.className = 'scr-text ' + (text.length <= 160 ? 'scr-lg' : (text.length <= 360 ? 'scr-md' : 'scr-sm'));
+    }
+    if (pagerEl) pagerEl.textContent = pager;
+  }
+
   function renderAll() {
     if (!state) return;
 
@@ -450,6 +484,7 @@
     if (state.view === 'board') renderBoard();
     else if (state.view === 'question') renderQuestion();
     else if (state.view === 'finale') renderFinale();
+    else if (state.view === 'scripture') renderScripture();
 
     if (state.lastSound && state.lastSound.id !== lastSoundId) {
       const isInitial = lastSoundId === 0 && mode === 'local';
@@ -614,9 +649,28 @@
   document.getElementById('btn-finale-fs').onclick = toggleFullscreen;
   document.getElementById('btn-q-back').onclick = () => sendAction({ type: 'close_question', markPlayed: true });
   document.getElementById('btn-finale-board').onclick = () => sendAction({ type: 'set_view', view: 'board' });
+  document.getElementById('btn-scr-back').onclick = () => sendAction({ type: 'hide_scripture' });
+  document.getElementById('btn-scr-fs').onclick = toggleFullscreen;
+  document.getElementById('btn-scr-prev').onclick = () => stepScripture(-1);
+  document.getElementById('btn-scr-next').onclick = () => stepScripture(1);
+
+  function stepScripture(dir) {
+    if (!state || !state.scripture) return;
+    const list = window.DEFAULT_SCRIPTURES || [];
+    const item = list[state.scripture.index] || list[0];
+    if (!item) return;
+    const next = Math.max(0, Math.min(item.slides.length - 1, (state.scripture.slideIndex || 0) + dir));
+    sendAction({ type: 'show_scripture', index: state.scripture.index, slideIndex: next });
+  }
 
   window.addEventListener('keydown', (e) => {
     if (!state) return;
+    if (state.view === 'scripture') {
+      if (e.code === 'ArrowRight' || e.code === 'Space') { e.preventDefault(); stepScripture(1); }
+      else if (e.code === 'ArrowLeft') { e.preventDefault(); stepScripture(-1); }
+      else if (e.code === 'Escape') { sendAction({ type: 'hide_scripture' }); }
+      return;
+    }
     if (state.view === 'question') {
       if (e.code === 'Space') {
         e.preventDefault();

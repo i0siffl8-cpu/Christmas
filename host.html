@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Пульт ведущего — Рождественская Своя Игра</title>
-  <link rel="stylesheet" href="./host.css?v=14" />
+  <link rel="stylesheet" href="./host.css?v=18" />
 </head>
 <body>
   <header class="host-header">
@@ -18,10 +18,11 @@
     <div id="conn-badge" class="conn-badge">● Подключение...</div>
   </header>
 
-  <nav class="host-tabs host-tabs-4">
+  <nav class="host-tabs host-tabs-5">
     <button class="tab-btn active" data-tab="game">🎮 Игра</button>
-    <button class="tab-btn" data-tab="editor">📝 Вопросы</button>
-    <button class="tab-btn" data-tab="participants">👥 Участники</button>
+    <button class="tab-btn" data-tab="scripture">📖 Библия</button>
+    <button class="tab-btn" data-tab="editor">📝 Вопр.</button>
+    <button class="tab-btn" data-tab="participants">👥 Зал</button>
     <button class="tab-btn" data-tab="audio">🔔 Звуки</button>
   </nav>
 
@@ -73,6 +74,35 @@
         <div id="h-compact-scores-card" class="card compact-scores-card">
           <div class="card-title">Текущий счёт</div>
           <div id="h-compact-scores" class="compact-scores"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-scripture" class="tab-pane">
+      <div id="h-scr-active-card" class="card">
+        <div class="row-between" style="margin-bottom:8px;">
+          <div id="h-scr-cur-title" class="card-title" style="margin:0;">📖 Места из Библии</div>
+          <button id="h-scr-hide" class="btn btn-danger small" style="display:none;">↩ К игре</button>
+        </div>
+        <div id="h-scr-preview" class="scr-host-preview">Выберите отрывок ниже, чтобы показать его на проекторе</div>
+        <div class="scr-nav-row">
+          <button id="h-scr-prev" class="btn btn-primary">◀ Назад</button>
+          <div id="h-scr-counter" class="scr-counter">—</div>
+          <button id="h-scr-next" class="btn btn-gold">Далее ▶</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Отрывки «Рождество 2026»</div>
+        <div id="h-scr-list" class="scr-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Показать свой стих / текст</div>
+        <div class="e-edit-form" style="margin-top:0;">
+          <input id="h-scr-custom-title" class="p-input" type="text" placeholder="Ссылка (например: Иоанна 3:16)" />
+          <textarea id="h-scr-custom-text" class="e-textarea" placeholder="Введите текст стиха..."></textarea>
+          <button id="h-scr-custom-show" class="btn btn-gold full">📺 Вывести на проектор</button>
         </div>
       </div>
     </section>
@@ -192,7 +222,8 @@
   </main>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="./siq-parser.js?v=14"></script>
-  <script src="./host.js?v=14"></script>
+  <script src="./siq-parser.js?v=18"></script>
+  <script src="./scriptures.js?v=18"></script>
+  <script src="./host.js?v=18"></script>
 </body>
 </html>

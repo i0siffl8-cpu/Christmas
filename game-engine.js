@@ -29,6 +29,8 @@
       sfxVolume: 0.90,
       lastSound: null,
       lastScoreFx: null,
+      scripture: { index: 0, slideIndex: 0, customTitle: '', customText: '' },
+      prevView: 'board',
       primaryHostUrl: '',
       hostUrls: []
     };
@@ -291,6 +293,22 @@
         if (r && r.themes.length > 1 && act.themeIndex >= 0 && act.themeIndex < r.themes.length) {
           r.themes.splice(act.themeIndex, 1);
           st.activeQuestion = null;
+        }
+        break;
+      }
+      case 'show_scripture': {
+        if (st.view !== 'scripture') st.prevView = st.view || 'board';
+        if (!st.scripture) st.scripture = { index: 0, slideIndex: 0, customTitle: '', customText: '' };
+        if (act.index !== undefined) st.scripture.index = Number(act.index) || 0;
+        if (act.slideIndex !== undefined) st.scripture.slideIndex = Math.max(0, Number(act.slideIndex) || 0);
+        st.scripture.customTitle = act.customTitle !== undefined ? String(act.customTitle) : '';
+        st.scripture.customText = act.customText !== undefined ? String(act.customText) : '';
+        st.view = 'scripture';
+        break;
+      }
+      case 'hide_scripture': {
+        if (st.view === 'scripture') {
+          st.view = st.prevView && st.prevView !== 'scripture' ? st.prevView : 'board';
         }
         break;
       }

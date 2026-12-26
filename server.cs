@@ -72,6 +72,14 @@ namespace ChristmasSIGame
         public long ts;
     }
 
+    public class ScriptureState
+    {
+        public int index = 0;
+        public int slideIndex = 0;
+        public string customTitle = "";
+        public string customText = "";
+    }
+
     public class GameState
     {
         public string view = "splash"; // splash, board, question, finale
@@ -95,6 +103,8 @@ namespace ChristmasSIGame
         public double sfxVolume = 0.90;
         public SoundEvent lastSound = null;
         public ScoreFxEvent lastScoreFx = null;
+        public ScriptureState scripture = new ScriptureState();
+        public string prevView = "board";
         public List<string> hostUrls = new List<string>();
         public string primaryHostUrl = "";
         public long serverTime = 0;
@@ -1133,6 +1143,25 @@ namespace ChristmasSIGame
                                 State.rounds[r].themes.RemoveAt(t);
                                 State.activeQuestion = null;
                             }
+                        }
+                        break;
+
+                    case "show_scripture":
+                        {
+                            if (State.view != "scripture") State.prevView = string.IsNullOrEmpty(State.view) ? "board" : State.view;
+                            if (State.scripture == null) State.scripture = new ScriptureState();
+                            if (dict.ContainsKey("index")) State.scripture.index = GetInt(dict, "index", 0);
+                            if (dict.ContainsKey("slideIndex")) State.scripture.slideIndex = Math.Max(0, GetInt(dict, "slideIndex", 0));
+                            State.scripture.customTitle = GetStr(dict, "customTitle", "");
+                            State.scripture.customText = GetStr(dict, "customText", "");
+                            State.view = "scripture";
+                        }
+                        break;
+
+                    case "hide_scripture":
+                        {
+                            if (State.view == "scripture")
+                                State.view = (!string.IsNullOrEmpty(State.prevView) && State.prevView != "scripture") ? State.prevView : "board";
                         }
                         break;
                 }

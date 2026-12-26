@@ -463,10 +463,54 @@
     });
   }
 
+  function renderScriptureTab() {
+    const list = window.DEFAULT_SCRIPTURES || [];
+    const isShowing = state && state.view === 'scripture';
+    const scr = (state && state.scripture) || { index: 0, slideIndex: 0, customTitle: '', customText: '' };
+
+    const hideBtn = document.getElementById('h-scr-hide');
+    if (hideBtn) hideBtn.style.display = isShowing ? 'inline-flex' : 'none';
+
+    const curTitle = document.getElementById('h-scr-cur-title');
+    const preview = document.getElementById('h-scr-preview');
+    const counter = document.getElementById('h-scr-counter');
+    const prevBtn = document.getElementById('h-scr-prev');
+    const nextBtn = document.getElementById('h-scr-next');
+
+    if (isShowing && scr.customText) {
+      curTitle.textContent = '📺 ' + (scr.customTitle || 'Свой текст');
+      preview.textContent = scr.customText;
+      counter.textContent = '1 / 1';
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+    } else if (list.length) {
+      const idx = Math.max(0, Math.min(list.length - 1, scr.index || 0));
+      const item = list[idx];
+      const sIdx = Math.max(0, Math.min(item.slides.length - 1, scr.slideIndex || 0));
+      curTitle.textContent = (isShowing ? '📺 На экране: ' : '📖 ') + item.title;
+      preview.textContent = item.slides[sIdx] || '';
+      counter.textContent = `${sIdx + 1} / ${item.slides.length}`;
+      prevBtn.disabled = !isShowing || sIdx <= 0;
+      nextBtn.disabled = !isShowing || sIdx >= item.slides.length - 1;
+    }
+
+    const wrap = document.getElementById('h-scr-list');
+    wrap.innerHTML = '';
+    list.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'scr-item-btn' + (isShowing && !scr.customText && (scr.index || 0) === idx ? ' active' : '');
+      const slidesWord = item.slides.length === 1 ? '1 слайд' : `${item.slides.length} сл.`;
+      btn.innerHTML = `<span>${escapeHtml(item.title)}</span><span class="scr-item-meta">${slidesWord}</span>`;
+      btn.onclick = () => sendAction({ type: 'show_scripture', index: idx, slideIndex: 0 });
+      wrap.appendChild(btn);
+    });
+  }
+
   function renderAll() {
     if (!state) return;
     document.getElementById('host-pkg-sub').textContent = state.packageName || 'Рождество';
     renderGameTab();
+    renderScriptureTab();
     renderEditorTab();
     renderParticipantsTab();
     renderAudioTab();
@@ -600,6 +644,27 @@
   };
   document.getElementById('h-btn-close-played').onclick = () => sendAction({ type: 'close_question', markPlayed: true });
   document.getElementById('h-btn-close-keep').onclick = () => sendAction({ type: 'close_question', markPlayed: false });
+
+  document.getElementById('h-scr-hide').onclick = () => sendAction({ type: 'hide_scripture' });
+  document.getElementById('h-scr-prev').onclick = () => {
+    if (!state || !state.scripture) return;
+    const next = Math.max(0, (state.scripture.slideIndex || 0) - 1);
+    sendAction({ type: 'show_scripture', index: state.scripture.index || 0, slideIndex: next });
+  };
+  document.getElementById('h-scr-next').onclick = () => {
+    if (!state || !state.scripture) return;
+    const list = window.DEFAULT_SCRIPTURES || [];
+    const item = list[state.scripture.index || 0];
+    if (!item) return;
+    const next = Math.min(item.slides.length - 1, (state.scripture.slideIndex || 0) + 1);
+    sendAction({ type: 'show_scripture', index: state.scripture.index || 0, slideIndex: next });
+  };
+  document.getElementById('h-scr-custom-show').onclick = () => {
+    const t = document.getElementById('h-scr-custom-title').value.trim();
+    const txt = document.getElementById('h-scr-custom-text').value.trim();
+    if (!txt) { alert('Введите текст стиха'); return; }
+    sendAction({ type: 'show_scripture', customTitle: t || 'Писание', customText: txt });
+  };
 
   document.getElementById('e-btn-add-theme').onclick = () => {
     const nm = prompt('Название новой темы:', 'Новая тема');
