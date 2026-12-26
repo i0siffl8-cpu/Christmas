@@ -19,7 +19,7 @@
 
   const sfxAudio = {};
   for (const name of SOUND_NAMES) {
-    const a = new Audio('./sounds/' + name + '.wav');
+    const a = new Audio('./sounds/' + name + '.mp3');
     a.preload = 'auto';
     sfxAudio[name] = a;
   }
@@ -205,7 +205,17 @@
     document.getElementById('q-round-title').textContent = round.name;
     document.getElementById('q-theme-name').textContent = theme.name;
     document.getElementById('q-price').textContent = q.price;
-    document.getElementById('q-text').textContent = q.text || '';
+    const qTextEl = document.getElementById('q-text');
+    const txt = q.text || '';
+    qTextEl.textContent = txt;
+    qTextEl.className = 'q-text ' + (
+      txt.length <= 45 ? 'size-xl' :
+      txt.length <= 105 ? 'size-lg' :
+      txt.length <= 180 ? 'size-md' : 'size-sm'
+    );
+
+    const qCard = document.querySelector('.question-card');
+    if (qCard) qCard.classList.toggle('has-answer', Boolean(state.answerRevealed));
 
     const mediaEl = document.getElementById('q-media');
     mediaEl.innerHTML = '';
