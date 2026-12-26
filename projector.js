@@ -153,6 +153,46 @@
     }
   }
 
+  const sparks = [];
+
+  function spawnScoreBurst(el, isPos) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const count = isPos ? 46 : 24;
+    for (let i = 0; i < count; i++) {
+      const angle = isPos
+        ? (-Math.PI * 0.95 + Math.random() * Math.PI * 1.9)
+        : (Math.PI * 0.15 + Math.random() * Math.PI * 0.7);
+      const speed = isPos ? (2.5 + Math.random() * 7.5) : (1.5 + Math.random() * 4.5);
+      sparks.push({
+        x: cx + (Math.random() - 0.5) * rect.width * 0.6,
+        y: cy + (Math.random() - 0.5) * rect.height * 0.35,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - (isPos ? 2.8 : 0.4),
+        r: isPos ? (2.5 + Math.random() * 4.2) : (2.0 + Math.random() * 3.0),
+        life: 1.0,
+        decay: 0.014 + Math.random() * 0.016,
+        color: isPos
+          ? (Math.random() < 0.55 ? '#ffe49e' : (Math.random() < 0.65 ? '#5cf2a0' : '#ffffff'))
+          : (Math.random() < 0.65 ? '#ff5c6c' : '#ff9f68')
+      });
+    }
+  }
+
+  function animateCounter(valEl, fromVal, toVal) {
+    const start = performance.now();
+    const dur = 520;
+    function step(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      valEl.textContent = Math.round(fromVal + (toVal - fromVal) * eased);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   function renderScores(containerId) {
     const el = document.getElementById(containerId);
     if (!el || !state) return;
@@ -163,15 +203,19 @@
     el.innerHTML = '';
     if (state.participantMode === 'hall') {
       const card = document.createElement('div');
-      card.className = 'score-card leader';
-      card.innerHTML = `<div class="score-name">${escapeHtml(state.hallName || 'Общий счёт зала')}</div><div class="score-value">${state.hallScore || 0}</div>`;
-      if (showFx && fx.participantId === '__hall__') {
+      const isTarget = showFx && fx.participantId === '__hall__';
+      card.className = 'score-card leader' + (isTarget ? (fx.delta >= 0 ? ' fx-pos' : ' fx-neg') : '');
+      const curScore = state.hallScore || 0;
+      card.innerHTML = `<div class="score-name">${escapeHtml(state.hallName || 'Общий счёт зала')}</div><div class="score-value">${curScore}</div>`;
+      if (isTarget) {
         const pop = document.createElement('div');
         pop.className = 'score-delta-pop ' + (fx.delta >= 0 ? 'pos' : 'neg');
         pop.textContent = (fx.delta >= 0 ? '+' : '') + fx.delta;
         card.appendChild(pop);
+        animateCounter(card.querySelector('.score-value'), curScore - fx.delta, curScore);
       }
       el.appendChild(card);
+      if (isTarget) requestAnimationFrame(() => spawnScoreBurst(card, fx.delta >= 0));
       if (showFx) lastScoreFxId = fx.id;
       return;
     }
@@ -180,13 +224,18 @@
 
     for (const p of state.participants) {
       const card = document.createElement('div');
-      card.className = 'score-card' + (p.score > 0 && p.score === maxScore ? ' leader' : '');
+      const isTarget = showFx && fx.participantId === p.id;
+      card.className = 'score-card'
+        + (p.score > 0 && p.score === maxScore ? ' leader' : '')
+        + (isTarget ? (fx.delta >= 0 ? ' fx-pos' : ' fx-neg') : '');
       card.innerHTML = `<div class="score-name">${escapeHtml(p.name)}</div><div class="score-value">${p.score}</div>`;
-      if (showFx && fx.participantId === p.id) {
+      if (isTarget) {
         const pop = document.createElement('div');
         pop.className = 'score-delta-pop ' + (fx.delta >= 0 ? 'pos' : 'neg');
         pop.textContent = (fx.delta >= 0 ? '+' : '') + fx.delta;
         card.appendChild(pop);
+        animateCounter(card.querySelector('.score-value'), p.score - fx.delta, p.score);
+        requestAnimationFrame(() => spawnScoreBurst(card, fx.delta >= 0));
       }
       el.appendChild(card);
     }
@@ -610,6 +659,30 @@
       }
       ctx.fill();
     }
+
+    // Score celebration sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.14;
+      s.vx *= 0.985;
+      s.life -= s.decay;
+      if (s.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.life);
+      ctx.fillStyle = s.color;
+      ctx.shadowColor = s.color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r * (0.5 + 0.5 * s.life), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     requestAnimationFrame(drawSnow);
   }
   requestAnimationFrame(drawSnow);
