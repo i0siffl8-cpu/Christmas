@@ -457,6 +457,10 @@
       }
     }
 
+    const scrCard = document.querySelector('.scripture-card');
+    if (scrCard) {
+      scrCard.style.setProperty('--scr-scale', String(scr.fontScale || 1.15));
+    }
     const refTop = document.getElementById('scr-ref-top');
     const titleEl = document.getElementById('scr-title');
     const textEl = document.getElementById('scr-text');

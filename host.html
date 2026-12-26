@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Пульт ведущего — Рождественская Своя Игра</title>
-  <link rel="stylesheet" href="./host.css?v=18" />
+  <link rel="stylesheet" href="./host.css?v=19" />
 </head>
 <body>
   <header class="host-header">
@@ -89,6 +89,14 @@
           <button id="h-scr-prev" class="btn btn-primary">◀ Назад</button>
           <div id="h-scr-counter" class="scr-counter">—</div>
           <button id="h-scr-next" class="btn btn-gold">Далее ▶</button>
+        </div>
+        <div class="row-between" style="margin-top:12px;">
+          <span style="font-size:13px;color:#b8b0a0;">Размер шрифта на экране:</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="h-scr-font-minus" class="btn btn-ghost small">A−</button>
+            <strong id="h-scr-font-val" style="color:#f0c76e;min-width:48px;text-align:center;">115%</strong>
+            <button id="h-scr-font-plus" class="btn btn-ghost small">A+</button>
+          </div>
         </div>
       </div>
 
@@ -222,8 +230,8 @@
   </main>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="./siq-parser.js?v=18"></script>
-  <script src="./scriptures.js?v=18"></script>
-  <script src="./host.js?v=18"></script>
+  <script src="./siq-parser.js?v=19"></script>
+  <script src="./scriptures.js?v=19"></script>
+  <script src="./host.js?v=19"></script>
 </body>
 </html>

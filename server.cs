@@ -78,6 +78,7 @@ namespace ChristmasSIGame
         public int slideIndex = 0;
         public string customTitle = "";
         public string customText = "";
+        public double fontScale = 1.15;
     }
 
     public class GameState
@@ -1150,11 +1151,27 @@ namespace ChristmasSIGame
                         {
                             if (State.view != "scripture") State.prevView = string.IsNullOrEmpty(State.view) ? "board" : State.view;
                             if (State.scripture == null) State.scripture = new ScriptureState();
-                            if (dict.ContainsKey("index")) State.scripture.index = GetInt(dict, "index", 0);
+                            if (dict.ContainsKey("index"))
+                            {
+                                State.scripture.index = GetInt(dict, "index", 0);
+                                State.scripture.customTitle = "";
+                                State.scripture.customText = "";
+                            }
                             if (dict.ContainsKey("slideIndex")) State.scripture.slideIndex = Math.Max(0, GetInt(dict, "slideIndex", 0));
-                            State.scripture.customTitle = GetStr(dict, "customTitle", "");
-                            State.scripture.customText = GetStr(dict, "customText", "");
+                            if (dict.ContainsKey("fontScale")) State.scripture.fontScale = Math.Max(0.7, Math.Min(1.8, GetDouble(dict, "fontScale", 1.15)));
+                            if (dict.ContainsKey("customTitle") || dict.ContainsKey("customText"))
+                            {
+                                State.scripture.customTitle = GetStr(dict, "customTitle", "");
+                                State.scripture.customText = GetStr(dict, "customText", "");
+                            }
                             State.view = "scripture";
+                        }
+                        break;
+
+                    case "set_scripture_scale":
+                        {
+                            if (State.scripture == null) State.scripture = new ScriptureState();
+                            State.scripture.fontScale = Math.Max(0.7, Math.Min(1.8, GetDouble(dict, "fontScale", 1.15)));
                         }
                         break;
 

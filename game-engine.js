@@ -29,7 +29,7 @@
       sfxVolume: 0.90,
       lastSound: null,
       lastScoreFx: null,
-      scripture: { index: 0, slideIndex: 0, customTitle: '', customText: '' },
+      scripture: { index: 0, slideIndex: 0, customTitle: '', customText: '', fontScale: 1.15 },
       prevView: 'board',
       primaryHostUrl: '',
       hostUrls: []
@@ -298,12 +298,23 @@
       }
       case 'show_scripture': {
         if (st.view !== 'scripture') st.prevView = st.view || 'board';
-        if (!st.scripture) st.scripture = { index: 0, slideIndex: 0, customTitle: '', customText: '' };
+        if (!st.scripture) st.scripture = { index: 0, slideIndex: 0, customTitle: '', customText: '', fontScale: 1.15 };
         if (act.index !== undefined) st.scripture.index = Number(act.index) || 0;
         if (act.slideIndex !== undefined) st.scripture.slideIndex = Math.max(0, Number(act.slideIndex) || 0);
-        st.scripture.customTitle = act.customTitle !== undefined ? String(act.customTitle) : '';
-        st.scripture.customText = act.customText !== undefined ? String(act.customText) : '';
+        if (act.fontScale !== undefined) st.scripture.fontScale = Math.max(0.7, Math.min(1.8, Number(act.fontScale) || 1.15));
+        if (act.customTitle !== undefined || act.customText !== undefined) {
+          st.scripture.customTitle = act.customTitle !== undefined ? String(act.customTitle) : '';
+          st.scripture.customText = act.customText !== undefined ? String(act.customText) : '';
+        } else if (act.index !== undefined) {
+          st.scripture.customTitle = '';
+          st.scripture.customText = '';
+        }
         st.view = 'scripture';
+        break;
+      }
+      case 'set_scripture_scale': {
+        if (!st.scripture) st.scripture = { index: 0, slideIndex: 0, customTitle: '', customText: '', fontScale: 1.15 };
+        st.scripture.fontScale = Math.max(0.7, Math.min(1.8, Number(act.fontScale) || 1.15));
         break;
       }
       case 'hide_scripture': {

@@ -470,6 +470,8 @@
 
     const hideBtn = document.getElementById('h-scr-hide');
     if (hideBtn) hideBtn.style.display = isShowing ? 'inline-flex' : 'none';
+    const fVal = document.getElementById('h-scr-font-val');
+    if (fVal) fVal.textContent = Math.round((scr.fontScale || 1.15) * 100) + '%';
 
     const curTitle = document.getElementById('h-scr-cur-title');
     const preview = document.getElementById('h-scr-preview');
@@ -658,6 +660,14 @@
     if (!item) return;
     const next = Math.min(item.slides.length - 1, (state.scripture.slideIndex || 0) + 1);
     sendAction({ type: 'show_scripture', index: state.scripture.index || 0, slideIndex: next });
+  };
+  document.getElementById('h-scr-font-minus').onclick = () => {
+    const cur = (state && state.scripture && state.scripture.fontScale) || 1.15;
+    sendAction({ type: 'set_scripture_scale', fontScale: Math.max(0.7, Math.round((cur - 0.1) * 100) / 100) });
+  };
+  document.getElementById('h-scr-font-plus').onclick = () => {
+    const cur = (state && state.scripture && state.scripture.fontScale) || 1.15;
+    sendAction({ type: 'set_scripture_scale', fontScale: Math.min(1.8, Math.round((cur + 0.1) * 100) / 100) });
   };
   document.getElementById('h-scr-custom-show').onclick = () => {
     const t = document.getElementById('h-scr-custom-title').value.trim();
