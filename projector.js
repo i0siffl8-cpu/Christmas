@@ -193,6 +193,56 @@
     requestAnimationFrame(step);
   }
 
+  let screenFxTimer = null;
+
+  function triggerFullScreenScoreFx(delta) {
+    const isPos = delta >= 0;
+    const overlay = document.getElementById('screen-fx-overlay');
+    const badge = document.getElementById('screen-fx-badge');
+    const qCard = document.querySelector('.question-card');
+
+    if (overlay && badge) {
+      overlay.classList.remove('fx-pos', 'fx-neg');
+      void overlay.offsetWidth;
+      badge.textContent = (isPos ? '+' : '') + delta;
+      overlay.classList.add(isPos ? 'fx-pos' : 'fx-neg');
+    }
+
+    if (qCard) {
+      qCard.classList.remove('stage-fx-pos', 'stage-fx-neg');
+      void qCard.offsetWidth;
+      qCard.classList.add(isPos ? 'stage-fx-pos' : 'stage-fx-neg');
+    }
+
+    // Полноэкранный фейерверк искр с двух сторон
+    const sideCount = isPos ? 55 : 32;
+    for (let side = 0; side < 2; side++) {
+      const originX = side === 0 ? W * 0.08 : W * 0.92;
+      const originY = isPos ? H * 0.72 : H * 0.35;
+      for (let i = 0; i < sideCount; i++) {
+        const dir = side === 0 ? 1 : -1;
+        sparks.push({
+          x: originX + (Math.random() - 0.5) * 40,
+          y: originY + (Math.random() - 0.5) * 80,
+          vx: dir * (3.5 + Math.random() * 11.5),
+          vy: isPos ? (-5.5 - Math.random() * 11.5) : (1.0 + Math.random() * 6.0),
+          r: isPos ? (3.0 + Math.random() * 5.0) : (2.2 + Math.random() * 3.8),
+          life: 1.0,
+          decay: 0.011 + Math.random() * 0.014,
+          color: isPos
+            ? (Math.random() < 0.5 ? '#ffe49e' : (Math.random() < 0.65 ? '#5cf2a0' : '#ffffff'))
+            : (Math.random() < 0.7 ? '#ff4d60' : '#ff9854')
+        });
+      }
+    }
+
+    clearTimeout(screenFxTimer);
+    screenFxTimer = setTimeout(() => {
+      if (overlay) overlay.classList.remove('fx-pos', 'fx-neg');
+      if (qCard) qCard.classList.remove('stage-fx-pos', 'stage-fx-neg');
+    }, 1550);
+  }
+
   function renderScores(containerId) {
     const el = document.getElementById(containerId);
     if (!el || !state) return;
@@ -215,7 +265,10 @@
         animateCounter(card.querySelector('.score-value'), curScore - fx.delta, curScore);
       }
       el.appendChild(card);
-      if (isTarget) requestAnimationFrame(() => spawnScoreBurst(card, fx.delta >= 0));
+      if (isTarget) {
+        requestAnimationFrame(() => spawnScoreBurst(card, fx.delta >= 0));
+        triggerFullScreenScoreFx(fx.delta);
+      }
       if (showFx) lastScoreFxId = fx.id;
       return;
     }
@@ -236,6 +289,7 @@
         card.appendChild(pop);
         animateCounter(card.querySelector('.score-value'), p.score - fx.delta, p.score);
         requestAnimationFrame(() => spawnScoreBurst(card, fx.delta >= 0));
+        triggerFullScreenScoreFx(fx.delta);
       }
       el.appendChild(card);
     }

@@ -773,3 +773,107 @@ html, body {
   border-radius: 8px;
   word-break: break-all;
 }
+
+/* ==================== FULLSCREEN SCORE FX ==================== */
+.screen-fx-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.screen-fx-overlay.fx-pos {
+  background: radial-gradient(ellipse at center, rgba(46, 204, 113, 0.06) 30%, rgba(46, 204, 113, 0.28) 78%, rgba(255, 214, 118, 0.42) 100%);
+  box-shadow: inset 0 0 110px rgba(72, 224, 138, 0.65);
+  animation: screenFlash 1.45s ease-out forwards;
+}
+
+.screen-fx-overlay.fx-neg {
+  background: radial-gradient(ellipse at center, rgba(224, 67, 82, 0.06) 30%, rgba(210, 42, 62, 0.34) 80%, rgba(160, 18, 36, 0.52) 100%);
+  box-shadow: inset 0 0 120px rgba(235, 56, 76, 0.72);
+  animation: screenFlash 1.25s ease-out forwards;
+}
+
+@keyframes screenFlash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  65% { opacity: 0.75; }
+  100% { opacity: 0; }
+}
+
+.screen-fx-badge {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  font-size: clamp(78px, 15vh, 172px);
+  letter-spacing: 0.02em;
+  line-height: 1;
+  opacity: 0;
+}
+
+.screen-fx-overlay.fx-pos .screen-fx-badge {
+  color: #ffffff;
+  text-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 42px rgba(72, 234, 144, 0.95),
+    0 0 80px rgba(255, 220, 120, 0.8);
+  animation: bigCenterPos 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.screen-fx-overlay.fx-neg .screen-fx-badge {
+  color: #ffdce0;
+  text-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.65),
+    0 0 42px rgba(240, 56, 78, 0.95),
+    0 0 80px rgba(180, 20, 40, 0.8);
+  animation: bigCenterNeg 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bigCenterPos {
+  0% { opacity: 0; transform: scale(0.35) translateY(40px); }
+  18% { opacity: 1; transform: scale(1.14) translateY(-10px); }
+  38% { opacity: 1; transform: scale(1.0) translateY(-18px); }
+  78% { opacity: 0.95; transform: scale(1.04) translateY(-34px); }
+  100% { opacity: 0; transform: scale(1.18) translateY(-70px); }
+}
+
+@keyframes bigCenterNeg {
+  0% { opacity: 0; transform: scale(0.45); }
+  16% { opacity: 1; transform: scale(1.1) translateX(-14px); }
+  30% { opacity: 1; transform: scale(1.04) translateX(12px); }
+  46% { opacity: 1; transform: scale(1.0) translateX(-8px); }
+  75% { opacity: 0.9; transform: scale(0.98) translateY(14px); }
+  100% { opacity: 0; transform: scale(0.88) translateY(48px); }
+}
+
+/* Подсветка и встряхивание рамки вопроса / табло */
+.question-card.stage-fx-pos {
+  animation: stagePopPos 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  border-color: #7df0b1 !important;
+  box-shadow: 0 0 70px rgba(64, 224, 134, 0.6), inset 0 0 48px rgba(255, 224, 138, 0.25) !important;
+}
+
+.question-card.stage-fx-neg {
+  animation: stageShakeNeg 0.68s ease-in-out;
+  border-color: #ff5768 !important;
+  box-shadow: 0 0 70px rgba(235, 52, 74, 0.65), inset 0 0 48px rgba(235, 52, 74, 0.24) !important;
+}
+
+@keyframes stagePopPos {
+  0% { transform: scale(1); }
+  28% { transform: scale(1.028); }
+  62% { transform: scale(0.994); }
+  100% { transform: scale(1); }
+}
+
+@keyframes stageShakeNeg {
+  0%, 100% { transform: translateX(0); }
+  14% { transform: translateX(-18px) rotate(-0.8deg); }
+  28% { transform: translateX(16px) rotate(0.8deg); }
+  44% { transform: translateX(-13px) rotate(-0.5deg); }
+  60% { transform: translateX(10px) rotate(0.5deg); }
+  78% { transform: translateX(-5px); }
+}
