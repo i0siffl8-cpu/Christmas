@@ -23,7 +23,7 @@
       showQrOverlay: false,
       bgmEnabled: true,
       bgmTrackIndex: 0,
-      bgmVolume: 0.25,
+      bgmVolume: 0.38,
       sfxVolume: 0.90,
       lastSound: null,
       lastScoreFx: null,

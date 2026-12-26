@@ -42,11 +42,17 @@
 
   let duckTimer = null;
 
-  function unlockAudio() {
-    if (audioUnlocked) return;
+  function unlockAudio(forcePlayBgm) {
     audioUnlocked = true;
     document.getElementById('audio-unlock-banner').style.display = 'none';
-    syncBgm();
+    if (forcePlayBgm && (!state || state.bgmEnabled)) {
+      bgmAudio.volume = Math.max(0, Math.min(1, state ? (state.bgmVolume ?? 0.38) : 0.38));
+      bgmAudio.play().catch(() => {
+        document.getElementById('audio-unlock-banner').style.display = 'block';
+      });
+    } else {
+      syncBgm();
+    }
   }
 
   function syncBgm() {
@@ -57,7 +63,7 @@
       bgmAudio.src = BGM_TRACKS[currentTrackIndex].file;
       bgmAudio.load();
     }
-    const targetVol = state.bgmEnabled ? (state.bgmVolume ?? 0.25) : 0;
+    const targetVol = state.bgmEnabled ? (state.bgmVolume ?? 0.38) : 0;
     bgmAudio.volume = Math.max(0, Math.min(1, targetVol));
     if (state.bgmEnabled && state.view !== 'splash') {
       if (bgmAudio.paused) {
@@ -438,15 +444,17 @@
 
   // Button bindings
   document.getElementById('btn-start-game').onclick = () => {
-    unlockAudio();
+    unlockAudio(true);
     toggleFullscreen();
     sendAction({ type: 'start_game' });
   };
   document.getElementById('btn-toggle-qr').onclick = () => sendAction({ type: 'toggle_qr' });
   document.getElementById('btn-close-qr').onclick = () => sendAction({ type: 'toggle_qr', show: false });
   document.getElementById('btn-toggle-bgm').onclick = () => {
-    unlockAudio();
-    sendAction({ type: 'set_audio', bgmEnabled: !(state && state.bgmEnabled) });
+    const willEnable = !(state && state.bgmEnabled);
+    if (willEnable) unlockAudio(true);
+    else bgmAudio.pause();
+    sendAction({ type: 'set_audio', bgmEnabled: willEnable });
   };
   document.getElementById('btn-fullscreen').onclick = toggleFullscreen;
   document.getElementById('btn-q-fullscreen').onclick = toggleFullscreen;
@@ -454,9 +462,14 @@
   document.getElementById('btn-q-back').onclick = () => sendAction({ type: 'close_question', markPlayed: true });
   document.getElementById('btn-finale-board').onclick = () => sendAction({ type: 'set_view', view: 'board' });
   document.getElementById('audio-unlock-banner').onclick = () => {
-    unlockAudio();
+    unlockAudio(true);
     playSfx('bell');
   };
+  document.addEventListener('pointerdown', () => {
+    if (state && state.bgmEnabled && state.view !== 'splash' && bgmAudio.paused) {
+      unlockAudio(true);
+    }
+  });
 
   window.addEventListener('keydown', (e) => {
     if (!state) return;

@@ -89,7 +89,7 @@ namespace ChristmasSIGame
         public bool showQrOverlay = false;
         public bool bgmEnabled = true;
         public int bgmTrackIndex = 0;
-        public double bgmVolume = 0.25;
+        public double bgmVolume = 0.38;
         public double sfxVolume = 0.90;
         public SoundEvent lastSound = null;
         public ScoreFxEvent lastScoreFx = null;
