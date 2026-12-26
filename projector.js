@@ -24,10 +24,21 @@
     sfxAudio[name] = a;
   }
 
-  const bgmAudio = new Audio('./sounds/bgm.wav');
-  bgmAudio.loop = true;
+  const BGM_TRACKS = [
+    { file: './sounds/bgm_deck_the_halls.mp3', title: 'Deck the Halls' },
+    { file: './sounds/bgm_merry_christmas.mp3', title: 'We Wish You a Merry Christmas' },
+    { file: './sounds/bgm_jingle_bells.mp3', title: 'Jingle Bells' }
+  ];
+
+  let currentTrackIndex = 0;
+  const bgmAudio = new Audio(BGM_TRACKS[0].file);
+  bgmAudio.loop = false;
   bgmAudio.preload = 'auto';
   bgmAudio.volume = 0.25;
+  bgmAudio.addEventListener('ended', () => {
+    const nextIdx = (currentTrackIndex + 1) % BGM_TRACKS.length;
+    sendAction({ type: 'set_audio', bgmTrackIndex: nextIdx });
+  });
 
   let duckTimer = null;
 
@@ -40,6 +51,12 @@
 
   function syncBgm() {
     if (!state) return;
+    const desiredIdx = ((state.bgmTrackIndex ?? 0) % BGM_TRACKS.length + BGM_TRACKS.length) % BGM_TRACKS.length;
+    if (desiredIdx !== currentTrackIndex) {
+      currentTrackIndex = desiredIdx;
+      bgmAudio.src = BGM_TRACKS[currentTrackIndex].file;
+      bgmAudio.load();
+    }
     const targetVol = state.bgmEnabled ? (state.bgmVolume ?? 0.25) : 0;
     bgmAudio.volume = Math.max(0, Math.min(1, targetVol));
     if (state.bgmEnabled && state.view !== 'splash') {

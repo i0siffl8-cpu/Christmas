@@ -22,6 +22,7 @@
       timer: { duration: 30, remaining: 30, running: false, updatedAt: Date.now() },
       showQrOverlay: false,
       bgmEnabled: true,
+      bgmTrackIndex: 0,
       bgmVolume: 0.25,
       sfxVolume: 0.90,
       lastSound: null,
@@ -179,6 +180,7 @@
         break;
       case 'set_audio':
         if (act.bgmEnabled !== undefined) st.bgmEnabled = Boolean(act.bgmEnabled);
+        if (act.bgmTrackIndex !== undefined) st.bgmTrackIndex = Math.max(0, Number(act.bgmTrackIndex) || 0);
         if (act.bgmVolume !== undefined) st.bgmVolume = Math.max(0, Math.min(1, Number(act.bgmVolume)));
         if (act.sfxVolume !== undefined) st.sfxVolume = Math.max(0, Math.min(1, Number(act.sfxVolume)));
         break;

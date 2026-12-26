@@ -23,3 +23,10 @@
 Если в зале совсем нет интернета:
 1. Скачайте репозиторий (Code → Download ZIP) и распакуйте.
 2. Запустите **`Запустить_Игру.bat`** (подключите ноутбук и телефон к одной Wi-Fi сети или раздайте точку доступа с телефона).
+
+---
+
+## 🎵 Музыкальные кредиты (CC BY 4.0)
+
+Фоновые инструментальные рождественские каверы:
+*Deck the Halls B*, *We Wish you a Merry Christmas*, *Jingle Bells* — Kevin MacLeod (`incompetech.com`), Licensed under Creative Commons: By Attribution 4.0 License (`http://creativecommons.org/licenses/by/4.0/`).

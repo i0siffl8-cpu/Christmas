@@ -498,7 +498,8 @@ body {
   flex-wrap: wrap;
 }
 
-.dur-btn.active {
+.dur-btn.active,
+.track-btn.active {
   background: var(--gold);
   color: #1a1020;
   border-color: var(--gold);

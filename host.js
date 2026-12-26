@@ -223,9 +223,21 @@
     }
   }
 
+  const TRACK_TITLES = [
+    'Deck the Halls',
+    'We Wish You a Merry Christmas',
+    'Jingle Bells'
+  ];
+
   function renderAudioTab() {
     const bgmBtn = document.getElementById('h-btn-bgm');
     bgmBtn.textContent = state.bgmEnabled ? '🔊 Вкл' : '🔇 Выкл';
+    const tIdx = ((state.bgmTrackIndex ?? 0) % TRACK_TITLES.length + TRACK_TITLES.length) % TRACK_TITLES.length;
+    const tn = document.getElementById('h-track-name');
+    if (tn) tn.textContent = TRACK_TITLES[tIdx];
+    document.querySelectorAll('.track-btn').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.track, 10) === tIdx);
+    });
     document.getElementById('h-bgm-vol').value = Math.round((state.bgmVolume ?? 0.25) * 100);
     document.getElementById('h-sfx-vol').value = Math.round((state.sfxVolume ?? 0.9) * 100);
 
@@ -373,6 +385,14 @@
     if (!state) return;
     sendAction({ type: 'set_audio', bgmEnabled: !state.bgmEnabled });
   };
+  document.getElementById('h-btn-next-track').onclick = () => {
+    if (!state) return;
+    const nextIdx = ((state.bgmTrackIndex ?? 0) + 1) % TRACK_TITLES.length;
+    sendAction({ type: 'set_audio', bgmTrackIndex: nextIdx, bgmEnabled: true });
+  };
+  document.querySelectorAll('.track-btn').forEach(btn => {
+    btn.onclick = () => sendAction({ type: 'set_audio', bgmTrackIndex: Number(btn.dataset.track), bgmEnabled: true });
+  });
   document.getElementById('h-bgm-vol').oninput = (e) => {
     sendAction({ type: 'set_audio', bgmVolume: Number(e.target.value) / 100 });
   };

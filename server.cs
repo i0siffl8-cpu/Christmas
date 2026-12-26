@@ -88,6 +88,7 @@ namespace ChristmasSIGame
         public TimerState timer = new TimerState();
         public bool showQrOverlay = false;
         public bool bgmEnabled = true;
+        public int bgmTrackIndex = 0;
         public double bgmVolume = 0.25;
         public double sfxVolume = 0.90;
         public SoundEvent lastSound = null;
@@ -1006,6 +1007,7 @@ namespace ChristmasSIGame
 
                     case "set_audio":
                         if (dict.ContainsKey("bgmEnabled")) State.bgmEnabled = GetBool(dict, "bgmEnabled", State.bgmEnabled);
+                        if (dict.ContainsKey("bgmTrackIndex")) State.bgmTrackIndex = Math.Max(0, GetInt(dict, "bgmTrackIndex", State.bgmTrackIndex));
                         if (dict.ContainsKey("bgmVolume")) State.bgmVolume = Math.Max(0, Math.Min(1, GetDouble(dict, "bgmVolume", State.bgmVolume)));
                         if (dict.ContainsKey("sfxVolume")) State.sfxVolume = Math.Max(0, Math.Min(1, GetDouble(dict, "sfxVolume", State.sfxVolume)));
                         break;
