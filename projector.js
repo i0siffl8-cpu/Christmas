@@ -76,22 +76,28 @@
     }
   }
 
+  let activeSfx = null;
+
   function playSfx(name) {
     if (!name || !sfxAudio[name]) return;
     const vol = state ? (state.sfxVolume ?? 0.9) : 0.9;
     try {
+      if (name !== 'tick' && activeSfx) {
+        try { activeSfx.pause(); activeSfx.currentTime = 0; } catch (e) {}
+      }
       const a = sfxAudio[name].cloneNode();
       a.volume = Math.max(0, Math.min(1, vol));
+      if (name !== 'tick') activeSfx = a;
       a.play().catch(() => {
         document.getElementById('audio-unlock-banner').style.display = 'block';
       });
       if (name !== 'tick' && !bgmAudio.paused && state && state.bgmEnabled) {
-        const baseVol = state.bgmVolume ?? 0.25;
+        const baseVol = state.bgmVolume ?? 0.38;
         bgmAudio.volume = baseVol * 0.28;
         clearTimeout(duckTimer);
         duckTimer = setTimeout(() => {
-          if (state && state.bgmEnabled) bgmAudio.volume = state.bgmVolume ?? 0.25;
-        }, name === 'finale' ? 6800 : 2200);
+          if (state && state.bgmEnabled) bgmAudio.volume = state.bgmVolume ?? 0.38;
+        }, name === 'finale' ? 5000 : 1800);
       }
     } catch (e) {}
   }
