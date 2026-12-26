@@ -257,7 +257,11 @@
     );
 
     const qCard = document.querySelector('.question-card');
-    if (qCard) qCard.classList.toggle('has-answer', Boolean(state.answerRevealed));
+    const aStr = q.answer || '';
+    if (qCard) {
+      qCard.classList.toggle('has-answer', Boolean(state.answerRevealed));
+      qCard.classList.toggle('has-long-answer', Boolean(state.answerRevealed && aStr.length > 60));
+    }
 
     const mediaEl = document.getElementById('q-media');
     mediaEl.innerHTML = '';
@@ -284,9 +288,8 @@
     const ansText = document.getElementById('answer-text');
     if (state.answerRevealed) {
       ansBox.style.display = 'block';
-      const aStr = q.answer || '';
       ansText.textContent = aStr;
-      ansText.className = 'answer-text' + (aStr.length > 90 ? ' ans-sm' : (aStr.length > 45 ? ' ans-md' : ''));
+      ansText.className = 'answer-text' + (aStr.length > 90 ? ' ans-sm' : (aStr.length > 35 ? ' ans-md' : ''));
     } else {
       ansBox.style.display = 'none';
     }

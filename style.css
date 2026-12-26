@@ -519,6 +519,7 @@ html, body {
   margin-bottom: 1.8vh;
   word-break: keep-all;
   overflow-wrap: break-word;
+  transition: font-size 0.3s ease, opacity 0.3s ease;
 }
 
 .q-text.size-xl { font-size: clamp(50px, 8.4vh, 100px); }
@@ -526,10 +527,32 @@ html, body {
 .q-text.size-md { font-size: clamp(32px, 5.4vh, 64px); }
 .q-text.size-sm { font-size: clamp(26px, 4.4vh, 52px); }
 
-.question-card.has-answer .q-text.size-xl { font-size: clamp(40px, 6.6vh, 78px); }
-.question-card.has-answer .q-text.size-lg { font-size: clamp(32px, 5.4vh, 64px); }
-.question-card.has-answer .q-text.size-md { font-size: clamp(26px, 4.4vh, 52px); }
-.question-card.has-answer .q-text.size-sm { font-size: clamp(22px, 3.6vh, 42px); }
+/* Когда открыт ответ — убираем таймер, уменьшаем вопрос и отдаём максимум места ответу */
+.question-card.has-answer .timer-wrap {
+  display: none;
+}
+
+.question-card.has-answer .q-meta {
+  font-size: clamp(16px, 2.2vh, 24px);
+  margin-bottom: 1vh;
+}
+
+.question-card.has-answer .q-text {
+  opacity: 0.78;
+  line-height: 1.2;
+  margin-bottom: 1.2vh;
+}
+
+.question-card.has-answer .q-text.size-xl { font-size: clamp(24px, 3.6vh, 44px); }
+.question-card.has-answer .q-text.size-lg { font-size: clamp(22px, 3.1vh, 38px); }
+.question-card.has-answer .q-text.size-md { font-size: clamp(19px, 2.6vh, 32px); }
+.question-card.has-answer .q-text.size-sm { font-size: clamp(17px, 2.2vh, 26px); }
+
+.question-card.has-long-answer .q-text {
+  font-size: clamp(17px, 2.3vh, 28px) !important;
+  opacity: 0.72;
+  margin-bottom: 1vh;
+}
 
 .q-media img {
   max-height: 30vh;
@@ -540,14 +563,14 @@ html, body {
 }
 
 .answer-box {
-  margin-top: 1.2vh;
+  margin-top: 0.6vh;
   width: 100%;
-  max-width: 90vw;
+  max-width: 92vw;
   background: linear-gradient(145deg, rgba(94, 28, 38, 0.96) 0%, rgba(62, 18, 25, 0.96) 100%);
-  border: 2px solid var(--gold-bright);
-  border-radius: 20px;
-  padding: 18px 34px;
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45);
+  border: 2.5px solid var(--gold-bright);
+  border-radius: 22px;
+  padding: clamp(16px, 2.6vh, 32px) clamp(24px, 3.5vw, 48px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.48);
   animation: revealPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -559,24 +582,24 @@ html, body {
 .answer-label {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-style: italic;
-  font-size: clamp(20px, 2.6vh, 28px);
+  font-size: clamp(20px, 2.6vh, 30px);
   font-weight: 600;
   color: var(--gold-bright);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .answer-text {
   font-family: 'Montserrat', 'Segoe UI', sans-serif;
-  font-size: clamp(36px, 6vh, 74px);
+  font-size: clamp(48px, 8.2vh, 96px);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.18;
   color: #ffffff;
   word-break: keep-all;
   overflow-wrap: break-word;
 }
 
-.answer-text.ans-md { font-size: clamp(26px, 4.2vh, 50px); line-height: 1.28; }
-.answer-text.ans-sm { font-size: clamp(20px, 3.2vh, 38px); line-height: 1.32; }
+.answer-text.ans-md { font-size: clamp(36px, 6.0vh, 70px); line-height: 1.24; }
+.answer-text.ans-sm { font-size: clamp(28px, 4.7vh, 54px); line-height: 1.26; }
 
 /* ==================== FINALE VIEW ==================== */
 .finale-stage {
