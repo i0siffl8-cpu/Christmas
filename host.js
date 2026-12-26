@@ -1,0 +1,426 @@
+(function () {
+  let state = null;
+  let mode = 'detecting'; // 'local' | 'web'
+  let lastParticipantsSig = '';
+  let peer = null;
+  let conn = null;
+  let bc = null;
+
+  const params = new URLSearchParams(location.search);
+  const roomId = params.get('room');
+
+  async function sendAction(payload) {
+    if (mode === 'local') {
+      try {
+        await fetch('./api/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    } else if (mode === 'web') {
+      if (conn && conn.open) {
+        conn.send({ type: 'action', payload });
+      }
+      if (bc) {
+        try { bc.postMessage({ type: 'action', payload }); } catch (e) {}
+      }
+    }
+  }
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    };
+  });
+
+  function renderGameTab() {
+    document.getElementById('host-splash-banner').style.display = state.view === 'splash' ? 'block' : 'none';
+
+    const qPanel = document.getElementById('host-question-panel');
+    const bPanel = document.getElementById('host-board-panel');
+
+    if (state.view === 'question' && state.activeQuestion) {
+      qPanel.style.display = 'block';
+      bPanel.style.display = 'none';
+
+      const aq = state.activeQuestion;
+      const round = state.rounds[aq.roundIndex];
+      const theme = round?.themes[aq.themeIndex];
+      const q = theme?.questions[aq.questionIndex];
+      if (!q) return;
+
+      document.getElementById('hq-theme').textContent = `${round.name} • ${theme.name}`;
+      document.getElementById('hq-price').textContent = q.price;
+      document.getElementById('hq-text').textContent = q.text || '(медиа-вопрос)';
+      document.getElementById('hq-answer').textContent = q.answer;
+      document.getElementById('hq-comment').textContent = q.comment || '';
+
+      const tBtn = document.getElementById('h-timer-toggle');
+      tBtn.textContent = state.timer.running ? '⏸ Пауза' : '▶ Старт';
+
+      const revBtn = document.getElementById('h-btn-reveal');
+      revBtn.textContent = state.answerRevealed ? '🙈 Скрыть ответ на проекторе' : '✨ Показать ответ на проекторе';
+
+      const scList = document.getElementById('hq-score-actions');
+      scList.innerHTML = '';
+      for (const p of state.participants) {
+        const row = document.createElement('div');
+        row.className = 'score-action-row';
+
+        const info = document.createElement('div');
+        info.className = 'sa-info';
+        info.innerHTML = `<div class="sa-name">${escapeHtml(p.name)}</div><div class="sa-score">Счёт: ${p.score}</div>`;
+
+        const btns = document.createElement('div');
+        btns.className = 'sa-btns';
+
+        const plus = document.createElement('button');
+        plus.className = 'btn btn-plus';
+        plus.textContent = `+${q.price} 🔔`;
+        plus.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: q.price, sound: 'correct' });
+
+        const minus = document.createElement('button');
+        minus.className = 'btn btn-minus';
+        minus.textContent = `−${q.price}`;
+        minus.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: -q.price, sound: 'wrong' });
+
+        btns.appendChild(plus);
+        btns.appendChild(minus);
+        row.appendChild(info);
+        row.appendChild(btns);
+        scList.appendChild(row);
+      }
+    } else {
+      qPanel.style.display = 'none';
+      bPanel.style.display = 'block';
+
+      const rBar = document.getElementById('h-rounds-bar');
+      rBar.innerHTML = '';
+      state.rounds.forEach((r, idx) => {
+        const pill = document.createElement('button');
+        pill.className = 'round-pill' + (idx === state.roundIndex && state.view !== 'finale' ? ' active' : '');
+        pill.textContent = r.name;
+        pill.onclick = () => sendAction({ type: 'set_round', roundIndex: idx });
+        rBar.appendChild(pill);
+      });
+      const finPill = document.createElement('button');
+      finPill.className = 'round-pill' + (state.view === 'finale' ? ' active' : '');
+      finPill.textContent = '🏆 Итоги';
+      finPill.onclick = () => sendAction({ type: 'set_view', view: 'finale' });
+      rBar.appendChild(finPill);
+
+      const tWrap = document.getElementById('h-board-themes');
+      tWrap.innerHTML = '';
+      const round = state.rounds[state.roundIndex];
+      const playedSet = new Set(state.played || []);
+      if (round) {
+        round.themes.forEach((theme, tIdx) => {
+          const blk = document.createElement('div');
+          blk.className = 'host-theme-block';
+          const title = document.createElement('div');
+          title.className = 'host-theme-name';
+          title.textContent = theme.name;
+          blk.appendChild(title);
+
+          const grid = document.createElement('div');
+          grid.className = 'host-q-grid';
+          theme.questions.forEach((q, qIdx) => {
+            const key = `${state.roundIndex}-${tIdx}-${qIdx}`;
+            const isPlayed = playedSet.has(key);
+            const btn = document.createElement('button');
+            btn.className = 'host-q-btn' + (isPlayed ? ' played' : '');
+            btn.textContent = isPlayed ? `✓ ${q.price}` : q.price;
+            btn.onclick = () => {
+              if (isPlayed) {
+                if (confirm('Открыть уже сыгранный вопрос снова?')) {
+                  sendAction({ type: 'open_question', roundIndex: state.roundIndex, themeIndex: tIdx, questionIndex: qIdx });
+                }
+              } else {
+                sendAction({ type: 'open_question', roundIndex: state.roundIndex, themeIndex: tIdx, questionIndex: qIdx });
+              }
+            };
+            grid.appendChild(btn);
+          });
+          blk.appendChild(grid);
+          tWrap.appendChild(blk);
+        });
+      }
+
+      const cs = document.getElementById('h-compact-scores');
+      cs.innerHTML = '';
+      for (const p of state.participants) {
+        const div = document.createElement('div');
+        div.className = 'compact-score-pill';
+        div.innerHTML = `<span>${escapeHtml(p.name)}</span><strong style="color:#f0c76e">${p.score}</strong>`;
+        cs.appendChild(div);
+      }
+    }
+  }
+
+  function renderParticipantsTab() {
+    document.getElementById('mode-teams').classList.toggle('active', state.participantMode === 'teams');
+    document.getElementById('mode-players').classList.toggle('active', state.participantMode === 'players');
+
+    const activeEl = document.activeElement;
+    const isEditingHere = activeEl && activeEl.closest && activeEl.closest('#h-participants-list');
+    const sig = JSON.stringify(state.participants);
+    if (isEditingHere && sig === lastParticipantsSig) return;
+    lastParticipantsSig = sig;
+
+    const list = document.getElementById('h-participants-list');
+    list.innerHTML = '';
+    for (const p of state.participants) {
+      const row = document.createElement('div');
+      row.className = 'p-edit-row';
+
+      const top = document.createElement('div');
+      top.className = 'p-edit-top';
+      const nameInput = document.createElement('input');
+      nameInput.className = 'p-input';
+      nameInput.value = p.name;
+      nameInput.onchange = () => sendAction({ type: 'rename_participant', participantId: p.id, name: nameInput.value });
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-danger small';
+      delBtn.textContent = '✕';
+      delBtn.disabled = state.participants.length <= 1;
+      delBtn.onclick = () => sendAction({ type: 'remove_participant', participantId: p.id });
+
+      top.appendChild(nameInput);
+      top.appendChild(delBtn);
+
+      const bot = document.createElement('div');
+      bot.className = 'p-edit-bottom';
+
+      const m100 = document.createElement('button');
+      m100.className = 'btn btn-ghost small';
+      m100.textContent = '-100';
+      m100.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: -100, sound: '' });
+
+      const scInput = document.createElement('input');
+      scInput.className = 'p-input p-score-input';
+      scInput.type = 'number';
+      scInput.value = p.score;
+      scInput.onchange = () => sendAction({ type: 'score_set', participantId: p.id, score: parseInt(scInput.value, 10) || 0 });
+
+      const p100 = document.createElement('button');
+      p100.className = 'btn btn-ghost small';
+      p100.textContent = '+100';
+      p100.onclick = () => sendAction({ type: 'score_delta', participantId: p.id, delta: 100, sound: '' });
+
+      bot.appendChild(m100);
+      bot.appendChild(scInput);
+      bot.appendChild(p100);
+
+      row.appendChild(top);
+      row.appendChild(bot);
+      list.appendChild(row);
+    }
+  }
+
+  function renderAudioTab() {
+    const bgmBtn = document.getElementById('h-btn-bgm');
+    bgmBtn.textContent = state.bgmEnabled ? '🔊 Вкл' : '🔇 Выкл';
+    document.getElementById('h-bgm-vol').value = Math.round((state.bgmVolume ?? 0.25) * 100);
+    document.getElementById('h-sfx-vol').value = Math.round((state.sfxVolume ?? 0.9) * 100);
+
+    document.querySelectorAll('.dur-btn').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.dur, 10) === state.timer.duration);
+    });
+
+    document.getElementById('h-pkg-info').textContent =
+      `Загружен пакет: «${state.packageName}» (${state.rounds.length} раунд.)`;
+  }
+
+  function renderAll() {
+    if (!state) return;
+    document.getElementById('host-pkg-sub').textContent = state.packageName || 'Рождество';
+    renderGameTab();
+    renderParticipantsTab();
+    renderAudioTab();
+  }
+
+  function updateTimerDisplay() {
+    if (state && state.view === 'question' && state.timer) {
+      let rem = state.timer.remaining;
+      if (state.timer.running) {
+        rem = Math.max(0, state.timer.remaining - (Date.now() - state.timer.updatedAt) / 1000);
+      }
+      document.getElementById('hq-timer-readout').textContent = Math.ceil(rem) + ' с';
+    }
+    requestAnimationFrame(updateTimerDisplay);
+  }
+  requestAnimationFrame(updateTimerDisplay);
+
+  function setStatus(ok, text) {
+    const badge = document.getElementById('conn-badge');
+    badge.textContent = text;
+    badge.classList.toggle('ok', ok);
+  }
+
+  function connectLocalSse() {
+    const es = new EventSource('./api/events');
+    es.onopen = () => setStatus(true, '● Подключено (Wi-Fi)');
+    es.onmessage = (e) => {
+      try {
+        state = JSON.parse(e.data);
+        renderAll();
+      } catch (err) {}
+    };
+    es.onerror = () => {
+      setStatus(false, '● Переподключение...');
+      es.close();
+      setTimeout(connectLocalSse, 1800);
+    };
+  }
+
+  function connectWebPeer() {
+    mode = 'web';
+    if (!roomId) {
+      setStatus(false, '● Отсканируйте QR с проектора');
+      return;
+    }
+
+    // Same-browser tab sync fallback
+    try {
+      bc = new BroadcastChannel('xmas-si-' + roomId);
+      bc.onmessage = (ev) => {
+        if (ev.data?.type === 'state') {
+          state = ev.data.state;
+          setStatus(true, '● Подключено');
+          renderAll();
+        }
+      };
+      bc.postMessage({ type: 'hello' });
+    } catch (e) {}
+
+    if (typeof Peer === 'undefined') {
+      setStatus(false, '● Нет связи с PeerJS');
+      return;
+    }
+
+    setStatus(false, '● Подключение к проектору...');
+    peer = new Peer({ debug: 0 });
+    peer.on('open', () => {
+      conn = peer.connect(roomId, { reliable: true });
+      conn.on('open', () => {
+        setStatus(true, '● Подключено к проектору');
+        conn.send({ type: 'hello' });
+      });
+      conn.on('data', (msg) => {
+        if (msg && msg.type === 'state') {
+          state = msg.state;
+          renderAll();
+        }
+      });
+      conn.on('close', () => {
+        setStatus(false, '● Связь прервана, переподключение...');
+        setTimeout(() => location.reload(), 2500);
+      });
+    });
+    peer.on('error', () => {
+      setStatus(false, '● Ожидание экрана проектора...');
+    });
+  }
+
+  async function init() {
+    if (roomId) {
+      connectWebPeer();
+      return;
+    }
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 1200);
+      const res = await fetch('./api/state', { signal: ctrl.signal });
+      clearTimeout(t);
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
+        mode = 'local';
+        state = await res.json();
+        renderAll();
+        connectLocalSse();
+        return;
+      }
+    } catch (e) {}
+    connectWebPeer();
+  }
+  init();
+
+  // Bindings
+  document.getElementById('h-btn-start').onclick = () => sendAction({ type: 'start_game' });
+  document.getElementById('h-timer-toggle').onclick = () => {
+    if (!state) return;
+    sendAction({ type: state.timer.running ? 'timer_pause' : 'timer_start' });
+  };
+  document.getElementById('h-timer-reset').onclick = () => sendAction({ type: 'timer_reset' });
+  document.getElementById('h-btn-reveal').onclick = () => {
+    if (!state) return;
+    sendAction({ type: 'reveal_answer', revealed: !state.answerRevealed });
+  };
+  document.getElementById('h-btn-close-played').onclick = () => sendAction({ type: 'close_question', markPlayed: true });
+  document.getElementById('h-btn-close-keep').onclick = () => sendAction({ type: 'close_question', markPlayed: false });
+
+  document.getElementById('mode-teams').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'teams' });
+  document.getElementById('mode-players').onclick = () => sendAction({ type: 'set_participant_mode', mode: 'players' });
+  document.getElementById('h-btn-add-p').onclick = () => sendAction({ type: 'add_participant' });
+
+  document.getElementById('h-btn-bgm').onclick = () => {
+    if (!state) return;
+    sendAction({ type: 'set_audio', bgmEnabled: !state.bgmEnabled });
+  };
+  document.getElementById('h-bgm-vol').oninput = (e) => {
+    sendAction({ type: 'set_audio', bgmVolume: Number(e.target.value) / 100 });
+  };
+  document.getElementById('h-sfx-vol').oninput = (e) => {
+    sendAction({ type: 'set_audio', sfxVolume: Number(e.target.value) / 100 });
+  };
+
+  document.querySelectorAll('.sfx-btn').forEach(btn => {
+    btn.onclick = () => sendAction({ type: 'play_sound', name: btn.dataset.sfx });
+  });
+
+  document.querySelectorAll('.dur-btn').forEach(btn => {
+    btn.onclick = () => sendAction({ type: 'timer_set_duration', duration: Number(btn.dataset.dur) });
+  });
+
+  document.getElementById('h-btn-qr').onclick = () => sendAction({ type: 'toggle_qr' });
+  document.getElementById('h-btn-finale').onclick = () => sendAction({ type: 'set_view', view: 'finale' });
+  document.getElementById('h-btn-reset').onclick = () => {
+    if (confirm('Сбросить весь счёт и отметить все вопросы несыгранными?')) {
+      sendAction({ type: 'reset_game' });
+    }
+  };
+
+  document.getElementById('h-siq-upload').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const buf = await file.arrayBuffer();
+      if (mode === 'local') {
+        const res = await fetch('./api/upload-siq?name=' + encodeURIComponent(file.name), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: buf
+        });
+        if (res.ok) alert('Пакет «' + file.name + '» успешно загружен!');
+        else alert('Ошибка загрузки: ' + (await res.text()));
+      } else {
+        const pkg = await parseSiqArrayBuffer(buf, file.name);
+        sendAction({ type: 'load_package', pkg });
+        alert('Пакет «' + pkg.packageName + '» отправлен на экран проектора!');
+      }
+    } catch (err) {
+      alert('Не удалось разобрать .siq файл: ' + err.message);
+    }
+    e.target.value = '';
+  };
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+})();

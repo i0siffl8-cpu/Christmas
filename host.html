@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Пульт ведущего — Рождественская Своя Игра</title>
+  <link rel="stylesheet" href="./host.css" />
+</head>
+<body>
+  <header class="host-header">
+    <div class="host-title-wrap">
+      <span class="star-icon">✦</span>
+      <div>
+        <div class="host-title">Пульт ведущего</div>
+        <div id="host-pkg-sub" class="host-sub">Рождество</div>
+      </div>
+    </div>
+    <div id="conn-badge" class="conn-badge">● Подключение...</div>
+  </header>
+
+  <nav class="host-tabs">
+    <button class="tab-btn active" data-tab="game">🎮 Игра</button>
+    <button class="tab-btn" data-tab="participants">👥 Участники</button>
+    <button class="tab-btn" data-tab="audio">🔔 Звуки и Пакет</button>
+  </nav>
+
+  <main class="host-main">
+    <section id="tab-game" class="tab-pane active">
+      <div id="host-splash-banner" class="card splash-card" style="display:none;">
+        <div class="card-title">На проекторе открыта заставка</div>
+        <button id="h-btn-start" class="btn btn-gold full">✦ Перейти к табло (начать игру)</button>
+      </div>
+
+      <div id="host-question-panel" style="display:none;">
+        <div class="card question-host-card">
+          <div class="hq-header">
+            <span id="hq-theme" class="hq-theme">Тема</span>
+            <span id="hq-price" class="hq-price">100</span>
+          </div>
+          <div id="hq-text" class="hq-text">Текст вопроса</div>
+
+          <div class="hq-answer-secret">
+            <div class="hq-answer-label">🔑 ПРАВИЛЬНЫЙ ОТВЕТ (видите только вы)</div>
+            <div id="hq-answer" class="hq-answer-val">Ответ</div>
+            <div id="hq-comment" class="hq-comment"></div>
+          </div>
+
+          <div class="timer-controls">
+            <div id="hq-timer-readout" class="hq-timer-readout">30 с</div>
+            <button id="h-timer-toggle" class="btn btn-primary">▶ Старт</button>
+            <button id="h-timer-reset" class="btn btn-ghost">↺ Сброс</button>
+          </div>
+
+          <button id="h-btn-reveal" class="btn btn-gold full">✨ Показать ответ на проекторе</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Начислить / снять баллы</div>
+          <div id="hq-score-actions" class="score-actions-list"></div>
+        </div>
+
+        <div class="q-footer-actions">
+          <button id="h-btn-close-played" class="btn btn-primary full">↩ К табло (засчитать вопрос)</button>
+          <button id="h-btn-close-keep" class="btn btn-ghost full">Вернуться, оставив вопрос открытым</button>
+        </div>
+      </div>
+
+      <div id="host-board-panel">
+        <div class="rounds-bar" id="h-rounds-bar"></div>
+        <div id="h-board-themes" class="host-themes-list"></div>
+
+        <div class="card compact-scores-card">
+          <div class="card-title">Текущий счёт</div>
+          <div id="h-compact-scores" class="compact-scores"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-participants" class="tab-pane">
+      <div class="card">
+        <div class="card-title">Формат участия</div>
+        <div class="segmented">
+          <button id="mode-teams" class="seg-btn active">🎄 Команды</button>
+          <button id="mode-players" class="seg-btn">⭐ По одному (Игроки)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between" style="margin-bottom:12px;">
+          <div class="card-title" style="margin:0;">Список участников</div>
+          <button id="h-btn-add-p" class="btn btn-gold small">+ Добавить</button>
+        </div>
+        <div id="h-participants-list" class="participants-edit-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-audio" class="tab-pane">
+      <div class="card">
+        <div class="card-title">🎵 Фоновая рождественская музыка</div>
+        <div class="row-between" style="margin-bottom:12px;">
+          <span>Мелодия «Тихая ночь»</span>
+          <button id="h-btn-bgm" class="btn btn-primary small">Вкл</button>
+        </div>
+        <label class="slider-row">
+          <span>Громкость музыки</span>
+          <input id="h-bgm-vol" type="range" min="0" max="100" value="25" />
+        </label>
+        <label class="slider-row">
+          <span>Громкость эффектов</span>
+          <input id="h-sfx-vol" type="range" min="0" max="100" value="90" />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔔 Рождественские звуки (в зал)</div>
+        <div class="sfx-grid">
+          <button class="btn sfx-btn" data-sfx="bell">🔔 Колокольчик</button>
+          <button class="btn sfx-btn" data-sfx="correct">✨ Верно</button>
+          <button class="btn sfx-btn" data-sfx="applause">👏 Аплодисменты</button>
+          <button class="btn sfx-btn" data-sfx="round">🎺 Фанфары</button>
+          <button class="btn sfx-btn" data-sfx="intro">🎶 Вступление</button>
+          <button class="btn sfx-btn" data-sfx="wrong">❄️ Неверно</button>
+          <button class="btn sfx-btn" data-sfx="answer_reveal">🌟 Арфа</button>
+          <button class="btn sfx-btn" data-sfx="finale">🏆 Финал</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⏱ Таймер вопроса</div>
+        <div class="timer-presets">
+          <button class="btn btn-ghost small dur-btn" data-dur="15">15 с</button>
+          <button class="btn btn-ghost small dur-btn" data-dur="20">20 с</button>
+          <button class="btn btn-ghost small dur-btn" data-dur="30">30 с</button>
+          <button class="btn btn-ghost small dur-btn" data-dur="45">45 с</button>
+          <button class="btn btn-ghost small dur-btn" data-dur="60">60 с</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📦 Пакет вопросов (.siq) и экран</div>
+        <div id="h-pkg-info" class="pkg-info-text">Загружен: Рождество</div>
+        <label class="btn btn-primary full upload-label">
+          📂 Загрузить другой .siq пакет
+          <input id="h-siq-upload" type="file" accept=".siq,.zip" hidden />
+        </label>
+        <div class="btn-stack">
+          <button id="h-btn-qr" class="btn btn-ghost full">📱 Показать / скрыть QR-код на проекторе</button>
+          <button id="h-btn-finale" class="btn btn-gold full">🏆 Показать экран награждения (Финал)</button>
+          <button id="h-btn-reset" class="btn btn-danger full">↺ Сбросить игру (начать заново)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="./siq-parser.js"></script>
+  <script src="./host.js"></script>
+</body>
+</html>

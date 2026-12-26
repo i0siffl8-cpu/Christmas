@@ -1,0 +1,220 @@
+/* Client-side game state engine for GitHub Pages / static web mode */
+(function (global) {
+  let soundCounter = 0;
+  let scoreFxCounter = 0;
+
+  function createInitialState(pkg) {
+    return {
+      view: 'splash',
+      packageName: pkg?.packageName || 'Рождество',
+      packageAuthor: pkg?.packageAuthor || '',
+      rounds: pkg?.rounds || [],
+      roundIndex: 0,
+      activeQuestion: null,
+      answerRevealed: false,
+      played: [],
+      participantMode: 'teams',
+      participants: [
+        { id: 'p1', name: 'Команда 1', score: 0 },
+        { id: 'p2', name: 'Команда 2', score: 0 },
+        { id: 'p3', name: 'Команда 3', score: 0 }
+      ],
+      timer: { duration: 30, remaining: 30, running: false, updatedAt: Date.now() },
+      showQrOverlay: false,
+      bgmEnabled: true,
+      bgmVolume: 0.25,
+      sfxVolume: 0.90,
+      lastSound: null,
+      lastScoreFx: null,
+      primaryHostUrl: '',
+      hostUrls: []
+    };
+  }
+
+  function triggerSound(st, name) {
+    if (!name) return;
+    soundCounter++;
+    st.lastSound = { id: soundCounter, name, ts: Date.now() };
+  }
+
+  function getRem(st) {
+    if (!st.timer.running) return st.timer.remaining;
+    return Math.max(0, st.timer.remaining - (Date.now() - st.timer.updatedAt) / 1000);
+  }
+
+  function applyGameAction(st, act) {
+    if (!act || !act.type) return st;
+    switch (act.type) {
+      case 'start_game':
+        st.view = 'board';
+        st.showQrOverlay = false;
+        triggerSound(st, 'intro');
+        break;
+      case 'set_view':
+        st.view = act.view || 'board';
+        if (st.view === 'finale') triggerSound(st, 'finale');
+        else if (st.view === 'board') st.activeQuestion = null;
+        break;
+      case 'set_round':
+        if (act.roundIndex >= 0 && act.roundIndex < st.rounds.length) {
+          st.roundIndex = act.roundIndex;
+          st.activeQuestion = null;
+          st.answerRevealed = false;
+          st.view = 'board';
+          triggerSound(st, 'round');
+        }
+        break;
+      case 'open_question': {
+        const r = act.roundIndex ?? st.roundIndex;
+        const t = act.themeIndex ?? 0;
+        const q = act.questionIndex ?? 0;
+        if (st.rounds[r]?.themes[t]?.questions[q]) {
+          st.roundIndex = r;
+          st.activeQuestion = { roundIndex: r, themeIndex: t, questionIndex: q };
+          st.answerRevealed = false;
+          st.view = 'question';
+          st.timer.running = false;
+          st.timer.remaining = st.timer.duration;
+          st.timer.updatedAt = Date.now();
+          triggerSound(st, 'select');
+        }
+        break;
+      }
+      case 'close_question': {
+        const markPlayed = act.markPlayed !== false;
+        if (markPlayed && st.activeQuestion) {
+          const key = `${st.activeQuestion.roundIndex}-${st.activeQuestion.themeIndex}-${st.activeQuestion.questionIndex}`;
+          if (!st.played.includes(key)) st.played.push(key);
+        }
+        st.activeQuestion = null;
+        st.answerRevealed = false;
+        st.timer.running = false;
+        st.view = 'board';
+        break;
+      }
+      case 'reveal_answer':
+        st.answerRevealed = act.revealed !== false;
+        if (st.answerRevealed) {
+          st.timer.remaining = getRem(st);
+          st.timer.running = false;
+          st.timer.updatedAt = Date.now();
+          triggerSound(st, 'answer_reveal');
+        }
+        break;
+      case 'timer_start': {
+        let rem = getRem(st);
+        if (rem <= 0.1) rem = st.timer.duration;
+        st.timer.remaining = rem;
+        st.timer.running = true;
+        st.timer.updatedAt = Date.now();
+        break;
+      }
+      case 'timer_pause':
+        st.timer.remaining = getRem(st);
+        st.timer.running = false;
+        st.timer.updatedAt = Date.now();
+        break;
+      case 'timer_reset':
+        st.timer.remaining = st.timer.duration;
+        st.timer.running = false;
+        st.timer.updatedAt = Date.now();
+        break;
+      case 'timer_set_duration': {
+        const dur = Math.max(5, Math.min(300, Number(act.duration) || 30));
+        st.timer.duration = dur;
+        st.timer.remaining = dur;
+        st.timer.running = false;
+        st.timer.updatedAt = Date.now();
+        break;
+      }
+      case 'score_delta': {
+        const p = st.participants.find(x => x.id === act.participantId);
+        if (p) {
+          const delta = Number(act.delta) || 0;
+          p.score += delta;
+          scoreFxCounter++;
+          st.lastScoreFx = { id: scoreFxCounter, participantId: p.id, delta, ts: Date.now() };
+          if (act.sound) triggerSound(st, act.sound);
+        }
+        break;
+      }
+      case 'score_set': {
+        const p = st.participants.find(x => x.id === act.participantId);
+        if (p) p.score = Number(act.score) || 0;
+        break;
+      }
+      case 'add_participant':
+        if (st.participants.length < 12) {
+          const pref = st.participantMode === 'players' ? 'Игрок ' : 'Команда ';
+          st.participants.push({
+            id: 'p' + Date.now() + '_' + st.participants.length,
+            name: act.name || (pref + (st.participants.length + 1)),
+            score: 0
+          });
+        }
+        break;
+      case 'remove_participant':
+        if (st.participants.length > 1) {
+          st.participants = st.participants.filter(x => x.id !== act.participantId);
+        }
+        break;
+      case 'rename_participant': {
+        const p = st.participants.find(x => x.id === act.participantId);
+        const nm = String(act.name || '').trim();
+        if (p && nm) p.name = nm;
+        break;
+      }
+      case 'set_participant_mode':
+        if (act.mode === 'teams' || act.mode === 'players') {
+          const oldP = st.participantMode === 'players' ? 'Игрок ' : 'Команда ';
+          const newP = act.mode === 'players' ? 'Игрок ' : 'Команда ';
+          st.participantMode = act.mode;
+          for (const p of st.participants) {
+            if (p.name.startsWith(oldP)) p.name = newP + p.name.slice(oldP.length);
+          }
+        }
+        break;
+      case 'toggle_qr':
+        st.showQrOverlay = act.show !== undefined ? Boolean(act.show) : !st.showQrOverlay;
+        break;
+      case 'set_audio':
+        if (act.bgmEnabled !== undefined) st.bgmEnabled = Boolean(act.bgmEnabled);
+        if (act.bgmVolume !== undefined) st.bgmVolume = Math.max(0, Math.min(1, Number(act.bgmVolume)));
+        if (act.sfxVolume !== undefined) st.sfxVolume = Math.max(0, Math.min(1, Number(act.sfxVolume)));
+        break;
+      case 'play_sound':
+        triggerSound(st, act.name);
+        break;
+      case 'load_package':
+        if (act.pkg && Array.isArray(act.pkg.rounds)) {
+          st.packageName = act.pkg.packageName || 'Пакет';
+          st.packageAuthor = act.pkg.packageAuthor || '';
+          st.rounds = act.pkg.rounds;
+          st.roundIndex = 0;
+          st.activeQuestion = null;
+          st.answerRevealed = false;
+          st.played = [];
+          st.timer.running = false;
+          st.timer.remaining = st.timer.duration;
+          st.view = 'board';
+          triggerSound(st, 'round');
+        }
+        break;
+      case 'reset_game':
+        st.roundIndex = 0;
+        st.activeQuestion = null;
+        st.answerRevealed = false;
+        st.played = [];
+        for (const p of st.participants) p.score = 0;
+        st.timer.running = false;
+        st.timer.remaining = st.timer.duration;
+        st.view = 'board';
+        triggerSound(st, 'intro');
+        break;
+    }
+    return st;
+  }
+
+  global.createInitialState = createInitialState;
+  global.applyGameAction = applyGameAction;
+})(window);

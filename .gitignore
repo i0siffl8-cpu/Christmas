@@ -1,0 +1,7 @@
+# Скомпилированный сервер собирается автоматически при первом запуске Запустить_Игру.bat
+server.exe
+gen_sounds.exe
+Christmas/
+*.log
+.DS_Store
+Thumbs.db
