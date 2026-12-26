@@ -3,71 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Рождественская Своя Игра — Экран проектора</title>
+  <title>Рождественская Своя Игра</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="ambient-glow"></div>
+  <div class="warm-backdrop"></div>
+  <div class="candle-glow-bottom"></div>
   <canvas id="snow-canvas"></canvas>
 
-  <svg class="silhouette-footer" viewBox="0 0 1440 160" preserveAspectRatio="none">
-    <path fill="#050814" d="M0,120 Q180,65 360,105 T720,95 T1080,110 T1440,80 L1440,160 L0,160 Z" />
-    <path fill="#090e22" d="M0,135 Q240,100 480,128 T960,118 T1440,130 L1440,160 L0,160 Z" />
+  <!-- Мягкая тёплая рождественская гирлянда сверху -->
+  <svg class="garland-top" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,12 Q180,52 360,16 T720,18 T1080,16 T1440,12" fill="none" stroke="rgba(243,201,120,0.28)" stroke-width="2" />
+    <g class="garland-bulbs">
+      <circle cx="90" cy="28" r="5" fill="#ffd98a" />
+      <circle cx="180" cy="36" r="6" fill="#ffb866" />
+      <circle cx="270" cy="29" r="5" fill="#ffe6b0" />
+      <circle cx="450" cy="30" r="6" fill="#ffd27d" />
+      <circle cx="540" cy="37" r="5" fill="#ffae59" />
+      <circle cx="630" cy="29" r="6" fill="#ffe4a8" />
+      <circle cx="810" cy="30" r="5" fill="#ffd682" />
+      <circle cx="900" cy="37" r="6" fill="#ffb662" />
+      <circle cx="990" cy="29" r="5" fill="#ffe6b0" />
+      <circle cx="1170" cy="29" r="6" fill="#ffd27d" />
+      <circle cx="1260" cy="36" r="5" fill="#ffae59" />
+      <circle cx="1350" cy="26" r="6" fill="#ffe4a8" />
+    </g>
   </svg>
 
   <div class="app-root">
     <!-- ==================== 1. ЗАСТАВКА ==================== -->
     <section id="view-splash" class="view splash-view active">
-      <svg class="bethlehem-star" viewBox="0 0 120 120">
+      <svg class="bethlehem-star" viewBox="0 0 120 120" aria-hidden="true">
         <defs>
           <radialGradient id="starGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="45%" stop-color="#ffe699" />
-            <stop offset="100%" stop-color="#d49c3d" />
+            <stop offset="0%" stop-color="#fffdf4" />
+            <stop offset="50%" stop-color="#f7d388" />
+            <stop offset="100%" stop-color="#c48236" />
           </radialGradient>
         </defs>
-        <path fill="url(#starGrad)" d="M60 4 L66 44 L96 24 L76 54 L116 60 L76 66 L96 96 L66 76 L60 116 L54 76 L24 96 L44 66 L4 60 L44 54 L24 24 L54 44 Z" />
-        <circle cx="60" cy="60" r="10" fill="#fffdf5" />
+        <path fill="url(#starGrad)" d="M60 6 L65 46 L94 26 L74 55 L114 60 L74 65 L94 94 L65 74 L60 114 L55 74 L26 94 L46 65 L6 60 L46 55 L26 26 L55 46 Z" />
+        <circle cx="60" cy="60" r="9" fill="#fffaf0" />
       </svg>
 
-      <div class="splash-subtitle">Праздничная викторина</div>
-      <h1 class="splash-title">Рождественская Своя Игра</h1>
-      <div id="splash-pkg" class="splash-package">Пакет: Рождество</div>
+      <div class="splash-subtitle">Рождественский вечер</div>
+      <h1 class="splash-title">Своя Игра</h1>
+      <div class="splash-divider"></div>
 
-      <div class="splash-grid">
-        <div class="splash-action-box">
-          <button id="btn-start-game" class="btn-gold">✦ Начать праздник ✦</button>
-          <div class="splash-hint">Нажмите на ноутбуке, чтобы включить рождественские звуки, музыку и открыть табло. Дальше можно управлять с телефона!</div>
-        </div>
+      <button id="btn-start-game" class="btn-gold">Начать игру</button>
 
-        <div class="qr-card">
-          <div class="qr-card-title">📱 Пульт ведущего (наведите камеру)</div>
-          <div class="qr-canvas-wrap">
-            <canvas id="qr-splash"></canvas>
-          </div>
-          <div id="qr-splash-url" class="qr-url">Подготовка QR-кода...</div>
-          <div id="peer-status" style="font-size:12px;color:#d8ccb4;"></div>
-        </div>
-      </div>
+      <!-- Незаметная иконка QR-кода для ведущего в углу -->
+      <button id="btn-splash-qr" class="corner-qr-btn" title="Подключить телефон ведущего">QR</button>
     </section>
 
     <!-- ==================== 2. ИГРОВОЕ ТАБЛО ==================== -->
     <section id="view-board" class="view">
       <header class="top-bar">
         <div class="top-brand">
-          <svg class="mini-star" viewBox="0 0 120 120">
-            <path fill="#ffe699" d="M60 6 L66 46 L94 26 L74 54 L114 60 L74 66 L94 94 L66 74 L60 114 L54 74 L26 94 L46 66 L6 60 L46 54 L26 26 L54 46 Z" />
-          </svg>
           <div id="board-round-title" class="round-title">1-й раунд</div>
-          <div id="board-pkg-name" class="pkg-badge">Рождество</div>
         </div>
-        <div class="top-controls">
-          <button id="btn-toggle-qr" class="icon-btn" title="QR-код для телефона">📱 Пульт</button>
-          <button id="btn-toggle-bgm" class="icon-btn" title="Фоновая музыка">🎵 Музыка</button>
-          <button id="btn-fullscreen" class="icon-btn" title="На весь экран">⛶ Экран</button>
+        <div class="top-controls subtle-controls">
+          <button id="btn-toggle-qr" class="icon-btn" title="QR-код для пульта">QR</button>
+          <button id="btn-toggle-bgm" class="icon-btn" title="Фоновая музыка">♪</button>
+          <button id="btn-fullscreen" class="icon-btn" title="На весь экран">⛶</button>
         </div>
       </header>
 
@@ -79,13 +79,10 @@
     <section id="view-question" class="view">
       <header class="top-bar">
         <div class="top-brand">
-          <svg class="mini-star" viewBox="0 0 120 120">
-            <path fill="#ffe699" d="M60 6 L66 46 L94 26 L74 54 L114 60 L74 66 L94 94 L66 74 L60 114 L54 74 L26 94 L46 66 L6 60 L46 54 L26 26 L54 46 Z" />
-          </svg>
           <div id="q-round-title" class="round-title">1-й раунд</div>
         </div>
-        <div class="top-controls">
-          <button id="btn-q-back" class="icon-btn" title="Вернуться к табло (Esc)">↩ К табло</button>
+        <div class="top-controls subtle-controls">
+          <button id="btn-q-back" class="icon-btn" title="Вернуться к табло (Esc)">↩</button>
           <button id="btn-q-fullscreen" class="icon-btn" title="На весь экран">⛶</button>
         </div>
       </header>
@@ -101,14 +98,14 @@
             <div class="timer-track">
               <div id="timer-fill" class="timer-fill"></div>
             </div>
-            <div id="timer-num" class="timer-num">30 с</div>
+            <div id="timer-num" class="timer-num">30</div>
           </div>
 
           <div id="q-media" class="q-media"></div>
-          <div id="q-text" class="q-text">Текст вопроса...</div>
+          <div id="q-text" class="q-text"></div>
 
           <div id="answer-box" class="answer-box" style="display: none;">
-            <div class="answer-label">✦ Правильный ответ ✦</div>
+            <div class="answer-label">Ответ</div>
             <div id="answer-text" class="answer-text"></div>
           </div>
         </div>
@@ -121,42 +118,36 @@
     <section id="view-finale" class="view">
       <header class="top-bar">
         <div class="top-brand">
-          <svg class="mini-star" viewBox="0 0 120 120">
-            <path fill="#ffe699" d="M60 6 L66 46 L94 26 L74 54 L114 60 L74 66 L94 94 L66 74 L60 114 L54 74 L26 94 L46 66 L6 60 L46 54 L26 26 L54 46 Z" />
-          </svg>
-          <div class="round-title">Итоги игры</div>
+          <div class="round-title">Итоги вечера</div>
         </div>
-        <div class="top-controls">
-          <button id="btn-finale-board" class="icon-btn">↩ К табло</button>
-          <button id="btn-finale-fs" class="icon-btn">⛶</button>
+        <div class="top-controls subtle-controls">
+          <button id="btn-finale-board" class="icon-btn" title="К табло">↩</button>
+          <button id="btn-finale-fs" class="icon-btn" title="На весь экран">⛶</button>
         </div>
       </header>
 
       <main class="finale-stage">
-        <svg class="bethlehem-star" style="width:90px;height:90px;" viewBox="0 0 120 120">
-          <path fill="#ffe699" d="M60 4 L66 44 L96 24 L76 54 L116 60 L76 66 L96 96 L66 76 L60 116 L54 76 L24 96 L44 66 L4 60 L44 54 L24 24 L54 44 Z" />
+        <svg class="bethlehem-star" style="width:78px;height:78px;margin-bottom:1.2vh;" viewBox="0 0 120 120" aria-hidden="true">
+          <path fill="#f7d388" d="M60 6 L65 46 L94 26 L74 55 L114 60 L74 65 L94 94 L65 74 L60 114 L55 74 L26 94 L46 65 L6 60 L46 55 L26 26 L55 46 Z" />
         </svg>
         <h2 class="finale-title">С Рождеством Христовым!</h2>
-        <div class="finale-wish">Благодарим всех участников за прекрасную игру</div>
+        <div class="finale-wish">Пусть этот вечер останется в сердце тёплым светом</div>
         <div id="podium-list" class="podium-list"></div>
       </main>
     </section>
   </div>
 
-  <!-- QR-оверлей -->
+  <!-- QR-оверлей (открывается только по кнопке QR ведущего) -->
   <div id="qr-overlay" class="qr-overlay">
     <div class="qr-modal">
-      <div class="qr-card-title" style="font-size:18px;">📱 Подключение пульта ведущего</div>
+      <div class="qr-card-title">Пульт ведущего</div>
       <div class="qr-canvas-wrap">
         <canvas id="qr-modal-canvas"></canvas>
       </div>
       <div id="qr-modal-url" class="qr-url"></div>
-      <div id="qr-modal-hint" style="font-size:13px;color:#d8ccb4;">Наведите камеру телефона на QR-код</div>
-      <button id="btn-close-qr" class="icon-btn" style="padding:10px 24px;font-size:15px;">Закрыть</button>
+      <button id="btn-close-qr" class="icon-btn" style="padding:10px 26px;font-size:15px;opacity:1;">Закрыть</button>
     </div>
   </div>
-
-  <button id="audio-unlock-banner" class="audio-unlock-banner">🔊 Нажмите, чтобы включить рождественский звук</button>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="./qr.js"></script>

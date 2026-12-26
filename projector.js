@@ -44,12 +44,9 @@
 
   function unlockAudio(forcePlayBgm) {
     audioUnlocked = true;
-    document.getElementById('audio-unlock-banner').style.display = 'none';
     if (forcePlayBgm && (!state || state.bgmEnabled)) {
       bgmAudio.volume = Math.max(0, Math.min(1, state ? (state.bgmVolume ?? 0.38) : 0.38));
-      bgmAudio.play().catch(() => {
-        document.getElementById('audio-unlock-banner').style.display = 'block';
-      });
+      bgmAudio.play().catch(() => {});
     } else {
       syncBgm();
     }
@@ -67,9 +64,7 @@
     bgmAudio.volume = Math.max(0, Math.min(1, targetVol));
     if (state.bgmEnabled && state.view !== 'splash') {
       if (bgmAudio.paused) {
-        bgmAudio.play().catch(() => {
-          document.getElementById('audio-unlock-banner').style.display = 'block';
-        });
+        bgmAudio.play().catch(() => {});
       }
     } else {
       if (!bgmAudio.paused) bgmAudio.pause();
@@ -96,9 +91,7 @@
       const a = sfxAudio[name].cloneNode();
       a.volume = Math.max(0, Math.min(1, vol));
       if (name !== 'tick') activeSfx = a;
-      a.play().catch(() => {
-        document.getElementById('audio-unlock-banner').style.display = 'block';
-      });
+      a.play().catch(() => {});
       if (name !== 'tick' && !bgmAudio.paused && state && state.bgmEnabled) {
         const baseVol = state.bgmVolume ?? 0.38;
         bgmAudio.volume = baseVol * 0.28;
@@ -157,8 +150,7 @@
     for (const p of state.participants) {
       const card = document.createElement('div');
       card.className = 'score-card' + (p.score > 0 && p.score === maxScore ? ' leader' : '');
-      const icon = p.score > 0 && p.score === maxScore ? '👑 ' : (state.participantMode === 'players' ? '⭐ ' : '🎄 ');
-      card.innerHTML = `<div class="score-name">${icon}${escapeHtml(p.name)}</div><div class="score-value">${p.score}</div>`;
+      card.innerHTML = `<div class="score-name">${escapeHtml(p.name)}</div><div class="score-value">${p.score}</div>`;
       if (showFx && fx.participantId === p.id) {
         const pop = document.createElement('div');
         pop.className = 'score-delta-pop ' + (fx.delta >= 0 ? 'pos' : 'neg');
@@ -172,8 +164,7 @@
 
   function renderBoard() {
     const round = state.rounds[state.roundIndex];
-    document.getElementById('board-round-title').textContent = round ? round.name : 'Табло';
-    document.getElementById('board-pkg-name').textContent = state.packageName || 'Рождество';
+    document.getElementById('board-round-title').textContent = round ? round.name : '';
 
     const grid = document.getElementById('board-grid');
     grid.innerHTML = '';
@@ -288,10 +279,10 @@
 
   function renderQr() {
     const url = state.primaryHostUrl || new URL('./host.html', location.href).href;
-    document.getElementById('qr-splash-url').textContent = url;
-    document.getElementById('qr-modal-url').textContent = url;
-    renderQrToCanvas(document.getElementById('qr-splash'), url, 176);
-    renderQrToCanvas(document.getElementById('qr-modal-canvas'), url, 230);
+    const modalUrl = document.getElementById('qr-modal-url');
+    if (modalUrl) modalUrl.textContent = url;
+    const modalCanvas = document.getElementById('qr-modal-canvas');
+    if (modalCanvas) renderQrToCanvas(modalCanvas, url, 230);
 
     const overlay = document.getElementById('qr-overlay');
     if (state.showQrOverlay) overlay.classList.add('open');
@@ -305,11 +296,8 @@
     const target = document.getElementById('view-' + state.view) || document.getElementById('view-board');
     target.classList.add('active');
 
-    document.getElementById('splash-pkg').textContent =
-      'Пакет: «' + (state.packageName || 'Рождество') + '»' + (state.packageAuthor ? ' • ' + state.packageAuthor : '');
-
     const bgmBtn = document.getElementById('btn-toggle-bgm');
-    if (bgmBtn) bgmBtn.textContent = state.bgmEnabled ? '🎵 Музыка: Вкл' : '🔇 Музыка: Выкл';
+    if (bgmBtn) bgmBtn.classList.toggle('active-bgm', Boolean(state.bgmEnabled));
 
     renderQr();
     if (state.view === 'board') renderBoard();
@@ -342,7 +330,7 @@
         fill.style.width = pct + '%';
         fill.classList.toggle('low', rem <= 5);
         const secInt = Math.ceil(rem);
-        num.textContent = secInt + ' с';
+        num.textContent = String(secInt);
 
         const qKey = state.activeQuestion ? `${state.activeQuestion.roundIndex}-${state.activeQuestion.themeIndex}-${state.activeQuestion.questionIndex}` : '';
         if (state.timer.running && rem <= 0.05 && timeoutPlayedForQ !== qKey) {
@@ -391,7 +379,6 @@
     const hostUrl = new URL('./host.html?room=' + encodeURIComponent(roomId), location.href).href;
     state.primaryHostUrl = hostUrl;
     state.hostUrls = [hostUrl];
-    document.getElementById('qr-modal-hint').textContent = 'Работает через интернет (даже если телефон на 4G, а ноутбук на Wi-Fi)';
     renderAll();
 
     // Same-browser tab sync fallback
@@ -406,15 +393,10 @@
 
     // PeerJS WebRTC room for phone remote control
     if (typeof Peer !== 'undefined') {
-      if (statusEl) statusEl.textContent = 'Подключение канала для телефона...';
       peer = new Peer(roomId, { debug: 0 });
-      peer.on('open', () => {
-        if (statusEl) statusEl.textContent = '🟢 Готов к подключению телефона';
-      });
       peer.on('connection', (conn) => {
         peerConns.push(conn);
         conn.on('open', () => {
-          if (statusEl) statusEl.textContent = '📱 Пульт ведущего подключён!';
           conn.send({ type: 'state', state });
         });
         conn.on('data', (msg) => {
@@ -427,9 +409,6 @@
         conn.on('close', () => {
           peerConns = peerConns.filter(c => c !== conn);
         });
-      });
-      peer.on('error', () => {
-        if (statusEl) statusEl.textContent = 'Переподключение канала пульта...';
       });
     }
   }
@@ -459,6 +438,7 @@
     toggleFullscreen();
     sendAction({ type: 'start_game' });
   };
+  document.getElementById('btn-splash-qr').onclick = () => sendAction({ type: 'toggle_qr', show: true });
   document.getElementById('btn-toggle-qr').onclick = () => sendAction({ type: 'toggle_qr' });
   document.getElementById('btn-close-qr').onclick = () => sendAction({ type: 'toggle_qr', show: false });
   document.getElementById('btn-toggle-bgm').onclick = () => {
@@ -472,9 +452,6 @@
   document.getElementById('btn-finale-fs').onclick = toggleFullscreen;
   document.getElementById('btn-q-back').onclick = () => sendAction({ type: 'close_question', markPlayed: true });
   document.getElementById('btn-finale-board').onclick = () => sendAction({ type: 'set_view', view: 'board' });
-  document.getElementById('audio-unlock-banner').onclick = () => {
-    unlockAudio(false);
-  };
 
   window.addEventListener('keydown', (e) => {
     if (!state) return;
@@ -495,11 +472,12 @@
     return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  // ==================== SNOW & GOLDEN SPARKLES CANVAS ====================
+  // ==================== WARM BOKEH & SOFT SNOW CANVAS ====================
   const canvas = document.getElementById('snow-canvas');
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0;
   const flakes = [];
+  const bokeh = [];
 
   function resize() {
     W = canvas.width = window.innerWidth;
@@ -508,37 +486,68 @@
   window.addEventListener('resize', resize);
   resize();
 
-  for (let i = 0; i < 85; i++) {
+  for (let i = 0; i < 24; i++) {
+    bokeh.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 22 + Math.random() * 54,
+      vy: -0.08 - Math.random() * 0.14,
+      vx: (Math.random() - 0.5) * 0.12,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.03 + Math.random() * 0.055
+    });
+  }
+
+  for (let i = 0; i < 55; i++) {
     flakes.push({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: 1.2 + Math.random() * 3.0,
-      vy: 0.35 + Math.random() * 0.85,
-      vx: (Math.random() - 0.5) * 0.4,
+      r: 1.0 + Math.random() * 2.4,
+      vy: 0.28 + Math.random() * 0.65,
+      vx: (Math.random() - 0.5) * 0.3,
       phase: Math.random() * Math.PI * 2,
-      gold: Math.random() < 0.22,
-      alpha: 0.28 + Math.random() * 0.55
+      warm: Math.random() < 0.3,
+      alpha: 0.22 + Math.random() * 0.42
     });
   }
 
   function drawSnow() {
     ctx.clearRect(0, 0, W, H);
     const isFinale = state && state.view === 'finale';
+
+    // Warm soft bokeh lights
+    for (const b of bokeh) {
+      b.phase += 0.008;
+      b.y += b.vy;
+      b.x += b.vx + Math.sin(b.phase) * 0.1;
+      if (b.y < -b.r * 2) { b.y = H + b.r; b.x = Math.random() * W; }
+      const pulse = 0.75 + 0.25 * Math.sin(b.phase * 2);
+      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      grad.addColorStop(0, `rgba(255, 206, 118, ${b.alpha * pulse * 1.4})`);
+      grad.addColorStop(0.55, `rgba(235, 148, 66, ${b.alpha * pulse * 0.5})`);
+      grad.addColorStop(1, 'rgba(235, 148, 66, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft snow & warm embers
     for (const f of flakes) {
-      f.phase += 0.012;
-      f.y += f.vy * (isFinale ? 1.35 : 1);
-      f.x += f.vx + Math.sin(f.phase) * 0.35;
+      f.phase += 0.01;
+      f.y += f.vy * (isFinale ? 1.2 : 1);
+      f.x += f.vx + Math.sin(f.phase) * 0.28;
       if (f.y > H + 10) { f.y = -10; f.x = Math.random() * W; }
       if (f.x > W + 10) f.x = -10;
       if (f.x < -10) f.x = W + 10;
 
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      if (f.gold || isFinale) {
-        const twinkle = 0.55 + 0.45 * Math.sin(f.phase * 3);
-        ctx.fillStyle = `rgba(255, 224, 130, ${f.alpha * twinkle})`;
+      if (f.warm || isFinale) {
+        const twinkle = 0.6 + 0.4 * Math.sin(f.phase * 2.5);
+        ctx.fillStyle = `rgba(255, 214, 134, ${f.alpha * twinkle})`;
       } else {
-        ctx.fillStyle = `rgba(255, 248, 232, ${f.alpha})`;
+        ctx.fillStyle = `rgba(255, 245, 228, ${f.alpha})`;
       }
       ctx.fill();
     }
