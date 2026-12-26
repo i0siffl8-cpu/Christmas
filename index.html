@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=19" />
+  <link rel="stylesheet" href="./style.css?v=20" />
 </head>
 <body>
   <div class="warm-backdrop"></div>
@@ -173,6 +173,10 @@
         <canvas id="qr-modal-canvas" width="230" height="230"></canvas>
       </div>
       <div id="qr-modal-url" class="qr-url"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+        <button id="btn-copy-qr-url" class="icon-btn" style="padding:10px 20px;font-size:15px;opacity:1;">📋 Скопировать ссылку</button>
+        <a id="btn-open-host-tab" class="icon-btn" href="./host.html" target="_blank" style="padding:10px 20px;font-size:15px;opacity:1;text-decoration:none;">🔗 Открыть пульт</a>
+      </div>
       <button id="btn-close-qr" class="icon-btn" style="padding:10px 26px;font-size:15px;opacity:1;">Закрыть</button>
     </div>
   </div>
@@ -183,10 +187,10 @@
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="./qr.js?v=19"></script>
-  <script src="./siq-parser.js?v=19"></script>
-  <script src="./scriptures.js?v=19"></script>
-  <script src="./game-engine.js?v=19"></script>
-  <script src="./projector.js?v=19"></script>
+  <script src="./qr.js?v=20"></script>
+  <script src="./siq-parser.js?v=20"></script>
+  <script src="./scriptures.js?v=20"></script>
+  <script src="./game-engine.js?v=20"></script>
+  <script src="./projector.js?v=20"></script>
 </body>
 </html>

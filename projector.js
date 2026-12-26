@@ -428,6 +428,8 @@
     if (splashCanvas) renderQrToCanvas(splashCanvas, url, 152);
     const modalUrl = document.getElementById('qr-modal-url');
     if (modalUrl) modalUrl.textContent = url;
+    const openLink = document.getElementById('btn-open-host-tab');
+    if (openLink) openLink.href = url;
     const modalCanvas = document.getElementById('qr-modal-canvas');
     if (modalCanvas) renderQrToCanvas(modalCanvas, url, 230);
 
@@ -642,6 +644,19 @@
   document.getElementById('btn-splash-qr').onclick = () => sendAction({ type: 'toggle_qr', show: true });
   document.getElementById('btn-toggle-qr').onclick = () => sendAction({ type: 'toggle_qr' });
   document.getElementById('btn-close-qr').onclick = () => sendAction({ type: 'toggle_qr', show: false });
+  document.getElementById('btn-copy-qr-url').onclick = () => {
+    const url = (state && state.primaryHostUrl) || new URL('./host.html', location.href).href;
+    const btn = document.getElementById('btn-copy-qr-url');
+    const done = () => {
+      btn.textContent = '✓ Скопировано!';
+      setTimeout(() => { btn.textContent = '📋 Скопировать ссылку'; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => { prompt('Скопируйте ссылку:', url); });
+    } else {
+      prompt('Скопируйте ссылку:', url);
+    }
+  };
   document.getElementById('btn-toggle-bgm').onclick = () => {
     const willEnable = !(state && state.bgmEnabled);
     if (willEnable) unlockAudio(true);
