@@ -248,7 +248,9 @@
     const ansText = document.getElementById('answer-text');
     if (state.answerRevealed) {
       ansBox.style.display = 'block';
-      ansText.textContent = q.answer;
+      const aStr = q.answer || '';
+      ansText.textContent = aStr;
+      ansText.className = 'answer-text' + (aStr.length > 90 ? ' ans-sm' : (aStr.length > 45 ? ' ans-md' : ''));
     } else {
       ansBox.style.display = 'none';
     }
