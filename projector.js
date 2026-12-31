@@ -7,9 +7,9 @@
   let lastTickSecond = -1;
   let timeoutPlayedForQ = '';
 
-  // WebRTC PeerJS connections (for GitHub Pages / static web mode)
-  let peer = null;
-  let peerConns = [];
+  // MQTT over WSS (works across countries, mobile 4G/5G & hotel Wi-Fi) + BroadcastChannel
+  let mqttClient = null;
+  let currentRoomId = '';
   let bc = null;
 
   const SOUND_NAMES = [
@@ -109,9 +109,10 @@
   function broadcastWebState() {
     if (!state) return;
     const msg = { type: 'state', state };
-    peerConns = peerConns.filter(c => c && c.open);
-    for (const c of peerConns) {
-      try { c.send(msg); } catch (e) {}
+    if (mqttClient && mqttClient.connected && currentRoomId) {
+      try {
+        mqttClient.publish(`xmas-sigame-2026/${currentRoomId}/state`, JSON.stringify(state), { retain: true, qos: 0 });
+      } catch (e) {}
     }
     if (bc) {
       try { bc.postMessage(msg); } catch (e) {}
@@ -567,11 +568,15 @@
 
     state = createInitialState(pkg);
 
-    let roomId = sessionStorage.getItem('xmas_si_room');
-    if (!roomId) {
-      roomId = 'xmas-' + Math.random().toString(36).slice(2, 8);
-      sessionStorage.setItem('xmas_si_room', roomId);
+    let roomId = sessionStorage.getItem('xmas_si_room_code');
+    if (!roomId || !/^\d{4}$/.test(roomId)) {
+      roomId = String(1000 + Math.floor(Math.random() * 9000));
+      sessionStorage.setItem('xmas_si_room_code', roomId);
     }
+    currentRoomId = roomId;
+
+    const codeEl = document.getElementById('qr-room-code');
+    if (codeEl) codeEl.textContent = roomId;
 
     const hostUrl = new URL('./host.html?room=' + encodeURIComponent(roomId), location.href).href;
     state.primaryHostUrl = hostUrl;
@@ -588,27 +593,29 @@
       };
     } catch (e) {}
 
-    // PeerJS WebRTC room for phone remote control
-    if (typeof Peer !== 'undefined') {
-      peer = new Peer(roomId, { debug: 0 });
-      peer.on('connection', (conn) => {
-        peerConns.push(conn);
-        conn.on('open', () => {
-          conn.send({ type: 'state', state });
-        });
-        conn.on('data', (msg) => {
-          if (msg && msg.type === 'action') {
-            sendAction(msg.payload);
-          } else if (msg && msg.type === 'hello') {
-            conn.send({ type: 'state', state });
-          }
-        });
-        conn.on('close', () => {
-          peerConns = peerConns.filter(c => c !== conn);
-        });
+    // MQTT over WSS (works reliably worldwide across any Wi-Fi / 4G / NAT)
+    if (typeof mqtt !== 'undefined') {
+      const actionTopic = `xmas-sigame-2026/${roomId}/action`;
+      const helloTopic = `xmas-sigame-2026/${roomId}/hello`;
+      mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+        clientId: 'xmas_proj_' + roomId + '_' + Math.random().toString(16).slice(2, 8),
+        clean: true,
+        reconnectPeriod: 2000,
+        connectTimeout: 10000
       });
-      peer.on('disconnected', () => {
-        setTimeout(() => { try { peer.reconnect(); } catch (e) {} }, 2000);
+      mqttClient.on('connect', () => {
+        mqttClient.subscribe([actionTopic, helloTopic]);
+        broadcastWebState();
+      });
+      mqttClient.on('message', (topic, payload) => {
+        try {
+          if (topic === helloTopic) {
+            broadcastWebState();
+          } else if (topic === actionTopic) {
+            const act = JSON.parse(payload.toString());
+            if (act && act.type) sendAction(act);
+          }
+        } catch (e) {}
       });
     }
   }

@@ -5,12 +5,11 @@
   let lastEditorSig = '';
   let editorRoundIdx = 0;
   let editingQKey = null; // "r-t-q"
-  let peer = null;
-  let conn = null;
+  let mqttClient = null;
   let bc = null;
 
   const params = new URLSearchParams(location.search);
-  const roomId = params.get('room');
+  let roomId = (params.get('room') || '').trim();
 
   async function sendAction(payload) {
     if (mode === 'local') {
@@ -22,8 +21,10 @@
         });
       } catch (e) {}
     } else if (mode === 'web') {
-      if (conn && conn.open) {
-        conn.send({ type: 'action', payload });
+      if (mqttClient && mqttClient.connected && roomId) {
+        try {
+          mqttClient.publish(`xmas-sigame-2026/${roomId}/action`, JSON.stringify(payload), { qos: 0 });
+        } catch (e) {}
       }
       if (bc) {
         try { bc.postMessage({ type: 'action', payload }); } catch (e) {}
@@ -552,12 +553,15 @@
     };
   }
 
-  function connectWebPeer() {
+  function connectWebRelay() {
     mode = 'web';
+    const card = document.getElementById('room-connect-card');
     if (!roomId) {
-      setStatus(false, '● Отсканируйте QR с проектора');
+      if (card) card.style.display = 'block';
+      setStatus(false, '● Введите код комнаты');
       return;
     }
+    if (card) card.style.display = 'none';
 
     // Same-browser tab sync fallback
     try {
@@ -572,44 +576,45 @@
       bc.postMessage({ type: 'hello' });
     } catch (e) {}
 
-    if (typeof Peer === 'undefined') {
-      setStatus(false, '● Нет связи с PeerJS');
+    if (typeof mqtt === 'undefined') {
+      setStatus(false, '● Нет связи с сервером');
       return;
     }
 
-    setStatus(false, '● Подключение к проектору...');
-    peer = new Peer({ debug: 0 });
-    peer.on('open', () => {
-      conn = peer.connect(roomId, { reliable: true });
-      conn.on('open', () => {
-        setStatus(true, '● Подключено к проектору');
-        conn.send({ type: 'hello' });
-      });
-      conn.on('data', (msg) => {
-        if (msg && msg.type === 'state') {
-          state = msg.state;
-          renderAll();
-        }
-      });
-      conn.on('close', () => {
-        setStatus(false, '● Связь прервана, переподключение...');
-        setTimeout(() => location.reload(), 2500);
-      });
-    });
-    peer.on('error', () => {
-      setStatus(false, '● Ожидание экрана проектора...');
+    setStatus(false, '● Подключение к комнате ' + roomId + '...');
+    const stateTopic = `xmas-sigame-2026/${roomId}/state`;
+    const helloTopic = `xmas-sigame-2026/${roomId}/hello`;
+
+    mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+      clientId: 'xmas_host_' + roomId + '_' + Math.random().toString(16).slice(2, 8),
+      clean: true,
+      reconnectPeriod: 2000,
+      connectTimeout: 10000
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && (!conn || !conn.open)) {
-        location.reload();
+    mqttClient.on('connect', () => {
+      mqttClient.subscribe(stateTopic);
+      mqttClient.publish(helloTopic, '1');
+      setStatus(true, state ? `● Комната ${roomId}` : `● Ожидание экрана (${roomId})...`);
+    });
+
+    mqttClient.on('message', (topic, payload) => {
+      if (topic === stateTopic) {
+        try {
+          state = JSON.parse(payload.toString());
+          setStatus(true, `● Подключено (${roomId})`);
+          renderAll();
+        } catch (e) {}
       }
     });
+
+    mqttClient.on('offline', () => setStatus(false, '● Переподключение...'));
+    mqttClient.on('error', () => setStatus(false, '● Переподключение...'));
   }
 
   async function init() {
     if (roomId) {
-      connectWebPeer();
+      connectWebRelay();
       return;
     }
     const isLocalHost = /^(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
@@ -629,9 +634,21 @@
         }
       } catch (e) {}
     }
-    connectWebPeer();
+    connectWebRelay();
   }
   init();
+
+  const roomBtn = document.getElementById('room-code-btn');
+  const roomIn = document.getElementById('room-code-input');
+  if (roomBtn && roomIn) {
+    const goRoom = () => {
+      const code = roomIn.value.trim();
+      if (!code) return;
+      location.href = './host.html?room=' + encodeURIComponent(code);
+    };
+    roomBtn.onclick = goRoom;
+    roomIn.onkeydown = (e) => { if (e.key === 'Enter') goRoom(); };
+  }
 
   // Bindings
   document.getElementById('h-btn-start').onclick = () => sendAction({ type: 'start_game' });

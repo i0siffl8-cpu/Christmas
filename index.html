@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=20" />
+  <link rel="stylesheet" href="./style.css?v=21" />
 </head>
 <body>
   <div class="warm-backdrop"></div>
@@ -169,6 +169,7 @@
   <div id="qr-overlay" class="qr-overlay">
     <div class="qr-modal">
       <div class="qr-card-title">Пульт ведущего</div>
+      <div style="font-size:15px;color:#d9c6ad;">Код комнаты: <strong id="qr-room-code" style="color:#ffe8b5;font-size:22px;letter-spacing:0.12em;">—</strong></div>
       <div class="qr-canvas-wrap">
         <canvas id="qr-modal-canvas" width="230" height="230"></canvas>
       </div>
@@ -186,11 +187,11 @@
     <div id="screen-fx-badge" class="screen-fx-badge"></div>
   </div>
 
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="./qr.js?v=20"></script>
-  <script src="./siq-parser.js?v=20"></script>
-  <script src="./scriptures.js?v=20"></script>
-  <script src="./game-engine.js?v=20"></script>
-  <script src="./projector.js?v=20"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
+  <script src="./qr.js?v=21"></script>
+  <script src="./siq-parser.js?v=21"></script>
+  <script src="./scriptures.js?v=21"></script>
+  <script src="./game-engine.js?v=21"></script>
+  <script src="./projector.js?v=21"></script>
 </body>
 </html>

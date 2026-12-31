@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Пульт ведущего — Рождественская Своя Игра</title>
-  <link rel="stylesheet" href="./host.css?v=19" />
+  <link rel="stylesheet" href="./host.css?v=21" />
 </head>
 <body>
   <header class="host-header">
@@ -27,6 +27,17 @@
   </nav>
 
   <main class="host-main">
+    <div id="room-connect-card" class="card" style="display:none;">
+      <div class="card-title">🔗 Подключение к экрану проектора</div>
+      <div style="font-size:13px;color:#b8b0a0;margin-bottom:10px;line-height:1.4;">
+        Откройте экран игры на ноутбуке (или у собеседника), нажмите на <b>QR</b> и введите 4-значный код комнаты:
+      </div>
+      <div class="p-edit-top">
+        <input id="room-code-input" class="p-input" type="text" inputmode="numeric" placeholder="Например: 4829" style="font-size:18px;font-weight:700;letter-spacing:0.1em;text-align:center;" />
+        <button id="room-code-btn" class="btn btn-gold">Войти</button>
+      </div>
+    </div>
+
     <section id="tab-game" class="tab-pane active">
       <div id="host-splash-banner" class="card splash-card" style="display:none;">
         <div class="card-title">На проекторе открыта заставка</div>
@@ -229,9 +240,9 @@
     </section>
   </main>
 
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="./siq-parser.js?v=19"></script>
-  <script src="./scriptures.js?v=19"></script>
-  <script src="./host.js?v=19"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js"></script>
+  <script src="./siq-parser.js?v=21"></script>
+  <script src="./scriptures.js?v=21"></script>
+  <script src="./host.js?v=21"></script>
 </body>
 </html>
